@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIMCRS Control Room V14</title>
+  <style>
+    :root { --bg: #f1f5f9; --card: #ffffff; --border: #e2e8f0; --text: #1e293b; --text-secondary: #64748b; --primary: #2563eb; --primary-light: #dbeafe; --success: #16a34a; --success-light: #dcfce7; --warning: #f59e0b; --warning-light: #fef3c7; --danger: #dc2626; --danger-light: #fee2e2; --purple: #7c3aed; --purple-light: #ede9fe; --radius: 12px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-logo { font-size: 28px; }
+    .header-title { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .header-subtitle { font-size: 11px; color: var(--text-secondary); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    
+    .btn { padding: 8px 16px; border: none; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-warning { background: var(--warning); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 50%; }
+    
+    .status-badge { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 50px; font-size: 12px; font-weight: 600; background: var(--success-light); color: var(--success); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    
+    .main { display: grid; grid-template-columns: 1fr 400px; height: calc(100vh - 60px); }
+    
+    .map-section { position: relative; background: #e5e7eb; }
+    #map { width: 100%; height: 100%; }
+    
+    .map-stats { position: absolute; top: 16px; left: 16px; display: flex; gap: 8px; z-index: 10; flex-wrap: wrap; }
+    .stat-card { background: var(--card); border-radius: var(--radius); padding: 12px 16px; min-width: 90px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .stat-value { font-size: 24px; font-weight: 800; }
+    .stat-label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; }
+    .stat-card.danger .stat-value { color: var(--danger); }
+    .stat-card.success .stat-value { color: var(--success); }
+    .stat-card.warning .stat-value { color: var(--warning); }
+    .stat-card.purple .stat-value { color: var(--purple); }
+    
+    .map-legend { position: absolute; bottom: 16px; left: 16px; background: var(--card); border-radius: var(--radius); padding: 12px; font-size: 11px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 10; }
+    .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .legend-item:last-child { margin-bottom: 0; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .legend-line { width: 20px; height: 4px; border-radius: 2px; }
+    
+    .sidebar { background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+    .sidebar-header { padding: 16px; border-bottom: 1px solid var(--border); }
+    .sidebar-tabs { display: flex; gap: 4px; }
+    .sidebar-tab { flex: 1; padding: 8px 12px; background: var(--bg); border: none; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; }
+    .sidebar-tab.active { background: var(--primary); color: white; }
+    .sidebar-content { flex: 1; overflow-y: auto; padding: 12px; }
+    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); }
+    
+    .emergency-card { background: var(--bg); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; cursor: pointer; border-left: 4px solid var(--danger); transition: all 0.2s; }
+    .emergency-card:hover { transform: translateX(4px); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .emergency-card.selected { border-left-color: var(--primary); background: var(--primary-light); }
+    .emergency-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .emergency-id { font-weight: 700; font-size: 13px; }
+    
+    .badge { display: inline-flex; padding: 3px 8px; border-radius: 50px; font-size: 10px; font-weight: 700; }
+    .badge-danger { background: var(--danger-light); color: var(--danger); }
+    .badge-success { background: var(--success-light); color: var(--success); }
+    .badge-warning { background: var(--warning-light); color: var(--warning); }
+    .badge-primary { background: var(--primary-light); color: var(--primary); }
+    .badge-purple { background: var(--purple-light); color: var(--purple); }
+    
+    .emergency-info { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .emergency-badges { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    
+    .unit-card { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg); border-radius: var(--radius); margin-bottom: 8px; }
+    .unit-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid var(--border); }
+    .unit-info { flex: 1; }
+    .unit-name { font-weight: 600; font-size: 13px; }
+    .unit-detail { font-size: 11px; color: var(--text-secondary); }
+    .unit-status { padding: 4px 8px; border-radius: 50px; font-size: 10px; font-weight: 700; }
+    .unit-status.online { background: var(--success-light); color: var(--success); }
+    .unit-status.busy { background: var(--danger-light); color: var(--danger); }
+    .unit-status.offline { background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
+    
+    .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; backdrop-filter: blur(4px); }
+    .modal.active { display: flex; }
+    .modal-card { background: var(--card); border-radius: var(--radius); width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .modal-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card); z-index: 10; }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .modal-close { background: none; border: none; font-size: 24px; color: var(--text-secondary); cursor: pointer; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .modal-close:hover { background: var(--bg); }
+    .modal-body { padding: 20px; }
+    .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: 0; background: var(--card); }
+    
+    .form-section { margin-bottom: 20px; }
+    .form-section-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-input, .form-select, .form-textarea { width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--text); transition: border-color 0.2s; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--primary); }
+    .form-textarea { min-height: 80px; resize: vertical; }
+    .form-hint { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+    
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .info-row { display: flex; justify-content: space-between; padding: 8px 12px; background: var(--bg); border-radius: 6px; font-size: 13px; }
+    .info-label { color: var(--text-secondary); }
+    .info-value { font-weight: 600; }
+    
+    .assign-section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .assign-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .assign-option { padding: 12px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; text-align: center; transition: all 0.2s; }
+    .assign-option:hover { border-color: var(--primary); background: var(--primary-light); }
+    .assign-option.selected { border-color: var(--primary); background: var(--primary-light); }
+    .assign-option-name { font-weight: 600; font-size: 13px; }
+    .assign-option-detail { font-size: 11px; color: var(--text-secondary); }
+    
+    .rider-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .rider-tag { display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: var(--primary); color: white; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .rider-tag .remove { cursor: pointer; opacity: 0.7; margin-left: 4px; }
+    .rider-tag .remove:hover { opacity: 1; }
+    
+    .status-flow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    
+    .allergy-warning { background: var(--danger-light); border: 2px solid var(--danger); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
+    .allergy-title { font-size: 11px; font-weight: 700; color: var(--danger); text-transform: uppercase; }
+    .allergy-list { font-size: 13px; color: var(--danger); font-weight: 600; margin-top: 4px; }
+    
+    .insurance-box { background: var(--success-light); border: 1px solid var(--success); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
+    .insurance-title { font-size: 11px; font-weight: 700; color: var(--success); text-transform: uppercase; }
+    
+    .sos-alert { position: fixed; top: 80px; right: 20px; background: var(--danger); color: white; padding: 16px 20px; border-radius: var(--radius); box-shadow: 0 4px 20px rgba(220,38,38,0.4); z-index: 1001; display: none; animation: slideIn 0.3s; max-width: 300px; }
+    .sos-alert.show { display: block; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .sos-alert-title { font-weight: 700; margin-bottom: 4px; }
+    .sos-alert-close { position: absolute; top: 8px; right: 8px; background: none; border: none; color: white; font-size: 18px; cursor: pointer; }
+    
+    .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, var(--primary-light), var(--bg)); }
+    .login-card { background: var(--card); border-radius: var(--radius); padding: 40px; width: 100%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+    .login-logo { text-align: center; margin-bottom: 32px; }
+    .login-logo-icon { font-size: 56px; }
+    .login-logo-title { font-size: 24px; font-weight: 800; color: var(--primary); margin-top: 8px; }
+    .login-logo-subtitle { font-size: 13px; color: var(--text-secondary); }
+    .login-error { background: var(--danger-light); color: var(--danger); padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; display: none; text-align: center; }
+    
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-secondary); }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    
+    .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    
+    @media (max-width: 1024px) {
+      .main { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SOS ALERT -->
+<div id="sosAlert" class="sos-alert">
+  <button class="sos-alert-close" onclick="dismissSOS()">&times;</button>
+  <div class="sos-alert-title">🆘 SOS ALERT</div>
+  <div id="sosAlertContent"></div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🎛️</div>
+      <div class="login-logo-title">AIMCRS Control Room</div>
+      <div class="login-logo-subtitle">V14 • Full Edit • Real Maps</div>
+    </div>
+    <div id="loginError" class="login-error"></div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" id="loginUsername" class="form-input" value="admin">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" id="loginPassword" class="form-input" value="admin123">
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:14px;" onclick="login()">Sign In</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardScreen" class="hidden">
+  <header class="header">
+    <div class="header-left">
+      <span class="header-logo">🎛️</span>
+      <div>
+        <div class="header-title">AIMCRS Control Room</div>
+        <div class="header-subtitle">V14 • Chennai Operations</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-badge"><span class="status-dot"></span><span id="connectionStatus">Connected</span></div>
+      <button class="btn btn-warning" onclick="triggerDemo()">🚨 Demo</button>
+      <button class="btn btn-outline" onclick="logout()">Logout</button>
+    </div>
+  </header>
+  
+  <main class="main">
+    <div class="map-section">
+      <div id="map"></div>
+      <div class="map-stats">
+        <div class="stat-card danger"><div class="stat-value" id="statActive">0</div><div class="stat-label">Active</div></div>
+        <div class="stat-card success"><div class="stat-value" id="statAmbulances">0</div><div class="stat-label">Ambulances</div></div>
+        <div class="stat-card warning"><div class="stat-value" id="statRiders">0</div><div class="stat-label">Riders</div></div>
+        <div class="stat-card purple"><div class="stat-value" id="statCorridors">0</div><div class="stat-label">Corridors</div></div>
+      </div>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#dc2626;"></div> Emergency</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2563eb;"></div> Ambulance</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div> Rider</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#16a34a;"></div> Hospital</div>
+        <div class="legend-item"><div class="legend-line" style="background:#7c3aed;"></div> Corridor</div>
+      </div>
+    </div>
+    
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" onclick="switchTab('emergencies')">🚨 Emergencies</button>
+          <button class="sidebar-tab" onclick="switchTab('units')">🚑 Units</button>
+          <button class="sidebar-tab" onclick="switchTab('sos')">🆘 SOS</button>
+        </div>
+      </div>
+      <div class="sidebar-content" id="sidebarContent"></div>
+      <div class="sidebar-footer">
+        <button class="btn btn-danger" style="width:100%;" onclick="showCreateModal()">+ New Emergency</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- CREATE EMERGENCY MODAL -->
+<div id="createModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">🚨 Create New Emergency</div>
+      <button class="modal-close" onclick="closeModal('createModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="form-section-title">📋 Emergency Details</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Emergency Type *</label>
+            <select id="createCategory" class="form-select">
+              <option value="CARDIAC ARREST">Cardiac Arrest</option>
+              <option value="STROKE">Stroke</option>
+              <option value="TRAUMA">Trauma</option>
+              <option value="ACCIDENT">Accident</option>
+              <option value="BREATHING EMERGENCY">Breathing Emergency</option>
+              <option value="BURN">Burn</option>
+              <option value="FALL">Fall</option>
+              <option value="POISONING">Poisoning</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority *</label>
+            <select id="createPriority" class="form-select">
+              <option value="CRITICAL">Critical</option>
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <div class="form-section-title">👤 Patient Information</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Patient Name</label>
+            <input type="text" id="createPatientName" class="form-input" placeholder="Full name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="tel" id="createPatientPhone" class="form-input" placeholder="+91-9876543210">
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input type="number" id="createPatientAge" class="form-input" placeholder="Age">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select id="createPatientGender" class="form-select">
+              <option value="">Select</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Blood Type</label>
+            <select id="createBloodType" class="form-select">
+              <option value="">Unknown</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Known Allergies</label>
+          <input type="text" id="createAllergies" class="form-input" placeholder="Penicillin, Aspirin (comma separated)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Medical History</label>
+          <input type="text" id="createMedicalHistory" class="form-input" placeholder="Diabetes, Hypertension (comma separated)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Current Medications</label>
+          <input type="text" id="createMedications" class="form-input" placeholder="Metformin, Aspirin (comma separated)">
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <div class="form-section-title">🏥 Insurance (Optional)</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Insurance Provider</label>
+            <select id="createInsuranceProvider" class="form-select">
+              <option value="">No Insurance</option>
+              <option value="Star Health">Star Health</option>
+              <option value="ICICI Lombard">ICICI Lombard</option>
+              <option value="Max Bupa">Max Bupa</option>
+              <option value="HDFC Ergo">HDFC Ergo</option>
+              <option value="New India Assurance">New India Assurance</option>
+              <option value="Bajaj Allianz">Bajaj Allianz</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Policy Number</label>
+            <input type="text" id="createPolicyNumber" class="form-input" placeholder="POL-123456">
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <div class="form-section-title">📍 Location</div>
+        <div class="form-group">
+          <label class="form-label">Pickup Address *</label>
+          <input type="text" id="createAddress" class="form-input" placeholder="Enter full address">
+          <div class="form-hint">💡 Type address or <a href="#" onclick="useCurrentLocation()">use current location</a></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Latitude</label>
+            <input type="text" id="createLat" class="form-input" placeholder="13.0827">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Longitude</label>
+            <input type="text" id="createLng" class="form-input" placeholder="80.2707">
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <div class="form-section-title">🏥 Destination Hospital</div>
+        <div class="form-group">
+          <select id="createHospital" class="form-select"></select>
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <div class="form-section-title">⚡ Assignment</div>
+        <div class="form-group">
+          <label class="form-label">Auto-Assign Resources</label>
+          <select id="createAutoAssign" class="form-select">
+            <option value="true">Yes - Automatically assign nearest units</option>
+            <option value="false">No - Manual assignment later</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('createModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="createEmergency()">Create Emergency</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT EMERGENCY MODAL -->
+<div id="editModal" class="modal">
+  <div class="modal-card" style="max-width:800px;">
+    <div class="modal-header">
+      <div class="modal-title" id="editModalTitle">Emergency Details</div>
+      <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="editModalBody"></div>
+  </div>
+</div>
+
+<script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+<script>
+const API_URL = window.location.origin;
+let MAPS_KEY = '';
+
+const APP = {
+  user: null, socket: null, map: null, markers: {}, polylines: {}, infoWindows: {},
+  currentTab: 'emergencies', emergencies: [], ambulances: [], riders: [], hospitals: [],
+  selectedEmergency: null, userLocation: { lat: 13.0827, lng: 80.2707 }, directionsService: null, directionsRenderer: null
+};
+
+const $ = id => document.getElementById(id);
+
+// ============================================
+// INIT
+// ============================================
+async function init() {
+  try {
+    const config = await fetch(`${API_URL}/api/config`).then(r => r.json());
+    MAPS_KEY = config.googleMapsKey || '';
+  } catch (e) { console.error('Config error:', e); }
+  
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      APP.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    });
+  }
+}
+
+async function api(endpoint, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  return await fetch(`${API_URL}${endpoint}`, opts).then(r => r.json());
+}
+
+// ============================================
+// AUTH
+// ============================================
+async function login() {
+  try {
+    const data = await api('/api/auth/login', 'POST', {
+      username: $('loginUsername').value,
+      password: $('loginPassword').value
+    });
+    if (!data.success || data.user.role !== 'ADMIN') {
+      $('loginError').textContent = 'Admin access required';
+      $('loginError').style.display = 'block';
+      return;
+    }
+    APP.user = data.user;
+    showDashboard();
+  } catch (e) {
+    $('loginError').textContent = 'Connection failed';
+    $('loginError').style.display = 'block';
+  }
+}
+
+function logout() {
+  if (APP.socket) APP.socket.disconnect();
+  $('loginScreen').classList.remove('hidden');
+  $('dashboardScreen').classList.add('hidden');
+}
+
+function showDashboard() {
+  $('loginScreen').classList.add('hidden');
+  $('dashboardScreen').classList.remove('hidden');
+  initMap();
+  initWebSocket();
+  loadAllData();
+  setInterval(loadAllData, 5000);
+}
+
+// ============================================
+// GOOGLE MAPS
+// ============================================
+function initMap() {
+  if (!MAPS_KEY) {
+    $('map').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#f1f5f9;">
+      <div style="font-size:64px;margin-bottom:16px;">🗺️</div>
+      <div style="font-size:18px;font-weight:600;color:#64748b;">Google Maps API Key Required</div>
+      <div style="font-size:13px;color:#94a3b8;margin-top:8px;">Add GOOGLE_MAPS_API_KEY to Replit Secrets</div>
+    </div>`;
+    return;
+  }
+  
+  const script = document.createElement('script');
+  script.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_KEY}&libraries=places,geometry&callback=onMapReady`;
+  script.async = true;
+  document.head.appendChild(script);
+}
+
+window.onMapReady = function() {
+  APP.map = new google.maps.Map($('map'), {
+    center: APP.userLocation,
+    zoom: 13,
+    styles: [
+      { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+      { featureType: 'transit', elementType: 'labels', stylers: [{ visibility: 'off' }] }
+    ],
+    mapTypeControl: false,
+    streetViewControl: false,
+    fullscreenControl: false
+  });
+  
+  // Add traffic layer
+  new google.maps.TrafficLayer().setMap(APP.map);
+  
+  // Init directions
+  APP.directionsService = new google.maps.DirectionsService();
+  
+  updateMapMarkers();
+};
+
+function updateMapMarkers() {
+  if (!APP.map) return;
+  
+  // Clear old markers and polylines
+  Object.values(APP.markers).forEach(m => m.setMap(null));
+  Object.values(APP.polylines).forEach(p => p.setMap(null));
+  Object.values(APP.infoWindows).forEach(w => w.close());
+  APP.markers = {};
+  APP.polylines = {};
+  APP.infoWindows = {};
+  
+  // Hospitals (green)
+  APP.hospitals.forEach(h => {
+    if (!h.location?.lat) return;
+    const marker = new google.maps.Marker({
+      position: h.location,
+      map: APP.map,
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 12,
+        fillColor: '#16a34a',
+        fillOpacity: 1,
+        strokeColor: '#ffffff',
+        strokeWeight: 2
+      },
+      title: h.name
+    });
+    
+    const info = new google.maps.InfoWindow({
+      content: `<div style="padding:8px;min-width:200px;">
+        <div style="font-weight:700;font-size:14px;">🏥 ${h.name}</div>
+        <div style="font-size:12px;color:#666;margin-top:4px;">${h.address}</div>
+        <div style="font-size:12px;margin-top:8px;">
+          <strong>ER:</strong> ${h.capacity?.er || '-'} beds | 
+          <strong>ICU:</strong> ${h.capacity?.icu || '-'} beds
+        </div>
+        <div style="font-size:11px;color:#16a34a;margin-top:4px;">📞 ${h.phone}</div>
+      </div>`
+    });
+    
+    marker.addListener('click', () => info.open(APP.map, marker));
+    marker.addListener('mouseover', () => info.open(APP.map, marker));
+    marker.addListener('mouseout', () => info.close());
+    
+    APP.markers[`h_${h.hospitalId}`] = marker;
+    APP.infoWindows[`h_${h.hospitalId}`] = info;
+  });
+  
+  // Ambulances (blue)
+  APP.ambulances.forEach(a => {
+    if (!a.currentLocation?.lat) return;
+    const isBusy = a.status === 'ON_EMERGENCY';
+    const marker = new google.maps.Marker({
+      position: a.currentLocation,
+      map: APP.map,
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 10,
+        fillColor: isBusy ? '#dc2626' : '#2563eb',
+        fillOpacity: 1,
+        strokeColor: '#ffffff',
+        strokeWeight: 2
+      },
+      title: a.ambulanceId
+    });
+    
+    const info = new google.maps.InfoWindow({
+      content: `<div style="padding:8px;min-width:180px;">
+        <div style="font-weight:700;font-size:14px;">🚑 ${a.ambulanceId}</div>
+        <div style="font-size:12px;color:#666;">${a.type} | ${a.vehicleNumber}</div>
+        <div style="font-size:12px;margin-top:8px;">
+          <span style="padding:2px 6px;border-radius:4px;background:${isBusy ? '#fee2e2' : '#dcfce7'};color:${isBusy ? '#dc2626' : '#16a34a'};font-weight:600;">${a.status}</span>
+        </div>
+      </div>`
+    });
+    
+    marker.addListener('click', () => info.open(APP.map, marker));
+    marker.addListener('mouseover', () => info.open(APP.map, marker));
+    marker.addListener('mouseout', () => info.close());
+    
+    APP.markers[`a_${a.ambulanceId}`] = marker;
+    APP.infoWindows[`a_${a.ambulanceId}`] = info;
+  });
+  
+  // Riders (orange)
+  APP.riders.forEach(r => {
+    if (!r.currentLocation?.lat) return;
+    const isBusy = r.status === 'ON_EMERGENCY';
+    const marker = new google.maps.Marker({
+      position: r.currentLocation,
+      map: APP.map,
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 8,
+        fillColor: isBusy ? '#dc2626' : '#f59e0b',
+        fillOpacity: 1,
+        strokeColor: '#ffffff',
+        strokeWeight: 2
+      },
+      title: r.name
+    });
+    
+    const info = new google.maps.InfoWindow({
+      content: `<div style="padding:8px;">
+        <div style="font-weight:700;font-size:14px;">🏍️ ${r.name}</div>
+        <div style="font-size:12px;color:#666;">${r.riderType || 'Mobile'}</div>
+        <div style="font-size:12px;margin-top:4px;">
+          <span style="padding:2px 6px;border-radius:4px;background:${isBusy ? '#fee2e2' : '#fef3c7'};color:${isBusy ? '#dc2626' : '#f59e0b'};font-weight:600;">${r.status}</span>
+        </div>
+      </div>`
+    });
+    
+    marker.addListener('mouseover', () => info.open(APP.map, marker));
+    marker.addListener('mouseout', () => info.close());
+    
+    APP.markers[`r_${r.odyserId}`] = marker;
+    APP.infoWindows[`r_${r.odyserId}`] = info;
+  });
+  
+  // Emergencies (red, animated)
+  APP.emergencies.filter(e => !['COMPLETED', 'CANCELLED'].includes(e.status)).forEach(e => {
+    if (!e.pickup?.location?.lat) return;
+    
+    const marker = new google.maps.Marker({
+      position: e.pickup.location,
+      map: APP.map,
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 14,
+        fillColor: '#dc2626',
+        fillOpacity: 1,
+        strokeColor: '#ffffff',
+        strokeWeight: 3
+      },
+      title: e.emergencyId,
+      animation: google.maps.Animation.BOUNCE
+    });
+    
+    // Stop bouncing after 3 seconds
+    setTimeout(() => marker.setAnimation(null), 3000);
+    
+    const info = new google.maps.InfoWindow({
+      content: `<div style="padding:10px;min-width:250px;">
+        <div style="font-weight:700;font-size:14px;color:#dc2626;">🚨 ${e.category}</div>
+        <div style="font-size:13px;font-weight:600;margin-top:4px;">${e.patient?.name || 'Unknown'}</div>
+        <div style="font-size:12px;color:#666;margin-top:2px;">${e.patient?.age || '-'} yrs | ${e.patient?.gender || '-'} | Blood: ${e.patient?.bloodType || '-'}</div>
+        ${e.patient?.allergies?.length ? `<div style="background:#fee2e2;color:#dc2626;padding:4px 8px;border-radius:4px;font-size:11px;margin-top:6px;font-weight:600;">⚠️ ${e.patient.allergies.join(', ')}</div>` : ''}
+        <div style="font-size:12px;margin-top:8px;">📍 ${e.pickup?.address || '-'}</div>
+        <div style="font-size:12px;margin-top:4px;">🏥 ${e.destination?.hospitalName || 'Not assigned'}</div>
+        <div style="margin-top:8px;">
+          <span style="padding:3px 8px;border-radius:4px;background:#fef3c7;color:#f59e0b;font-size:11px;font-weight:600;">${e.status.replace(/_/g, ' ')}</span>
+        </div>
+        <button onclick="showEditModal('${e.emergencyId}')" style="margin-top:10px;padding:6px 12px;background:#2563eb;color:white;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;width:100%;">View & Edit Details</button>
+      </div>`
+    });
+    
+    marker.addListener('click', () => {
+      Object.values(APP.infoWindows).forEach(w => w.close());
+      info.open(APP.map, marker);
+    });
+    
+    APP.markers[`e_${e.emergencyId}`] = marker;
+    APP.infoWindows[`e_${e.emergencyId}`] = info;
+    
+    // Draw green corridor
+    if (e.greenCorridor?.active && e.destination?.location) {
+      const amb = APP.ambulances.find(a => a.ambulanceId === e.assignment?.ambulanceId);
+      const ambLoc = amb?.currentLocation || e.pickup.location;
+      
+      // Route to pickup
+      APP.polylines[`c1_${e.emergencyId}`] = new google.maps.Polyline({
+        path: [ambLoc, e.pickup.location],
+        strokeColor: '#7c3aed',
+        strokeOpacity: 0.8,
+        strokeWeight: 5,
+        map: APP.map
+      });
+      
+      // Route to hospital
+      APP.polylines[`c2_${e.emergencyId}`] = new google.maps.Polyline({
+        path: [e.pickup.location, e.destination.location],
+        strokeColor: '#7c3aed',
+        strokeOpacity: 0.8,
+        strokeWeight: 5,
+        map: APP.map
+      });
+    }
+  });
+}
+
+// ============================================
+// WEBSOCKET
+// ============================================
+function initWebSocket() {
+  APP.socket = io(API_URL, { transports: ['websocket', 'polling'] });
+  
+  APP.socket.on('connect', () => {
+    $('connectionStatus').textContent = 'Connected';
+    APP.socket.emit('authenticate', { odyserId: APP.user.odyserId });
+  });
+  
+  APP.socket.on('disconnect', () => {
+    $('connectionStatus').textContent = 'Disconnected';
+  });
+  
+  APP.socket.on('new_emergency', e => {
+    APP.emergencies.unshift(e);
+    renderTab();
+    updateMapMarkers();
+  });
+  
+  APP.socket.on('emergency_update', e => {
+    const idx = APP.emergencies.findIndex(x => x.emergencyId === e.emergencyId);
+    if (idx >= 0) APP.emergencies[idx] = e;
+    renderTab();
+    updateMapMarkers();
+    // Update edit modal if open
+    if (APP.selectedEmergency === e.emergencyId) showEditModal(e.emergencyId);
+  });
+  
+  APP.socket.on('location_update', () => {
+    loadAllData();
+  });
+  
+  APP.socket.on('corridor_activated', () => {
+    loadAllData();
+    updateMapMarkers();
+  });
+  
+  APP.socket.on('sos_alert', data => {
+    showSOSAlert(data);
+    renderTab();
+  });
+  
+  APP.socket.on('sos_update', () => {
+    renderTab();
+  });
+}
+
+// ============================================
+// DATA LOADING
+// ============================================
+async function loadAllData() {
+  try {
+    const [emergencies, ambulances, users, hospitals, stats] = await Promise.all([
+      api('/api/emergencies?active=true'),
+      api('/api/ambulances'),
+      api('/api/users'),
+      api('/api/hospitals'),
+      api('/api/dashboard/stats')
+    ]);
+    
+    APP.emergencies = emergencies;
+    APP.ambulances = ambulances;
+    APP.riders = users.filter(u => u.role === 'RIDER');
+    APP.hospitals = hospitals;
+    
+    $('statActive').textContent = stats.activeEmergencies;
+    $('statAmbulances').textContent = `${stats.onlineAmbulances}/${stats.totalAmbulances}`;
+    $('statRiders').textContent = `${stats.onlineRiders}/${stats.totalRiders}`;
+    $('statCorridors').textContent = stats.activeCorridors;
+    
+    updateMapMarkers();
+    renderTab();
+  } catch (e) {
+    console.error('Load error:', e);
+  }
+}
+
+// ============================================
+// TABS
+// ============================================
+function switchTab(tab) {
+  APP.currentTab = tab;
+  document.querySelectorAll('.sidebar-tab').forEach((t, i) => {
+    t.classList.toggle('active', 
+      (tab === 'emergencies' && i === 0) || 
+      (tab === 'units' && i === 1) ||
+      (tab === 'sos' && i === 2)
+    );
+  });
+  renderTab();
+}
+
+function renderTab() {
+  const content = $('sidebarContent');
+  
+  if (APP.currentTab === 'emergencies') {
+    const active = APP.emergencies.filter(e => !['COMPLETED', 'CANCELLED'].includes(e.status));
+    content.innerHTML = active.length ? active.map(e => `
+      <div class="emergency-card ${APP.selectedEmergency === e.emergencyId ? 'selected' : ''}" onclick="showEditModal('${e.emergencyId}')">
+        <div class="emergency-header">
+          <span class="emergency-id">${e.emergencyId.slice(-8)}</span>
+          <span class="badge badge-${e.priority === 'CRITICAL' ? 'danger' : 'warning'}">${e.priority}</span>
+        </div>
+        <div class="emergency-info">
+          <strong>${e.category}</strong><br>
+          ${e.patient?.name || 'Unknown'} • ${e.patient?.age || '-'}y • ${e.patient?.bloodType || '-'}
+        </div>
+        <div class="emergency-badges">
+          <span class="badge badge-primary">${e.status.replace(/_/g, ' ')}</span>
+          ${e.greenCorridor?.active ? '<span class="badge badge-purple">🛤️ CORRIDOR</span>' : ''}
+          ${e.assignment?.ambulanceId ? `<span class="badge badge-success">${e.assignment.ambulanceId}</span>` : ''}
+        </div>
+      </div>
+    `).join('') : '<div class="empty-state"><div class="empty-icon">✅</div><p>No active emergencies</p></div>';
+    
+  } else if (APP.currentTab === 'units') {
+    const ambHtml = APP.ambulances.map(a => `
+      <div class="unit-card">
+        <div class="unit-icon">🚑</div>
+        <div class="unit-info">
+          <div class="unit-name">${a.ambulanceId}</div>
+          <div class="unit-detail">${a.type} • ${a.vehicleNumber}</div>
+        </div>
+        <span class="unit-status ${a.status === 'ON_EMERGENCY' ? 'busy' : a.currentDriver ? 'online' : 'offline'}">${a.status}</span>
+      </div>
+    `).join('');
+    
+    const riderHtml = APP.riders.map(r => `
+      <div class="unit-card">
+        <div class="unit-icon">🏍️</div>
+        <div class="unit-info">
+          <div class="unit-name">${r.name}</div>
+          <div class="unit-detail">${r.riderType || 'Mobile'}</div>
+        </div>
+        <span class="unit-status ${r.socketId ? (r.status === 'ON_EMERGENCY' ? 'busy' : 'online') : 'offline'}">${r.status}</span>
+      </div>
+    `).join('');
+    
+    content.innerHTML = `
+      <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">🚑 AMBULANCES</div>
+      ${ambHtml}
+      <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin:16px 0 8px;">🏍️ RIDERS</div>
+      ${riderHtml}
+    `;
+    
+  } else if (APP.currentTab === 'sos') {
+    api('/api/sos').then(logs => {
+      const active = logs.filter(s => s.status === 'ACTIVE');
+      content.innerHTML = active.length ? active.map(s => `
+        <div class="emergency-card" style="border-left-color:var(--danger);">
+          <div class="emergency-header">
+            <span class="emergency-id">🆘 ${s.sosId.slice(-8)}</span>
+            <span class="badge badge-danger">${s.status}</span>
+          </div>
+          <div class="emergency-info">
+            <strong>From:</strong> ${s.triggeredBy}<br>
+            <strong>Role:</strong> ${s.role}<br>
+            <strong>Time:</strong> ${new Date(s.timestamp).toLocaleTimeString()}
+          </div>
+          <button class="btn btn-sm btn-outline mt-2" onclick="resolveSOS('${s.sosId}')">Mark Resolved</button>
+        </div>
+      `).join('') : '<div class="empty-state"><div class="empty-icon">✅</div><p>No active SOS alerts</p></div>';
+    });
+  }
+}
+
+// ============================================
+// SOS
+// ============================================
+function showSOSAlert(data) {
+  $('sosAlertContent').innerHTML = `
+    <div>From: <strong>${data.triggeredBy}</strong> (${data.role})</div>
+    <div>Time: ${new Date(data.timestamp).toLocaleTimeString()}</div>
+    ${data.emergencyId ? `<div>Emergency: ${data.emergencyId}</div>` : ''}
+  `;
+  $('sosAlert').classList.add('show');
+  
+  // Play alert sound
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 800;
+        gain.gain.value = 0.3;
+        osc.start();
+        setTimeout(() => { osc.stop(); }, 200);
+      }, i * 300);
+    }
+  } catch (e) {}
+}
+
+function dismissSOS() {
+  $('sosAlert').classList.remove('show');
+}
+
+async function resolveSOS(sosId) {
+  await api(`/api/sos/${sosId}`, 'PUT', { status: 'RESOLVED', note: 'Resolved by dispatch', by: APP.user.odyserId });
+  renderTab();
+}
+
+// ============================================
+// CREATE EMERGENCY
+// ============================================
+function showCreateModal() {
+  // Populate hospitals
+  $('createHospital').innerHTML = '<option value="">-- Select Hospital --</option>' +
+    APP.hospitals.map(h => `<option value="${h.hospitalId}">${h.name}</option>`).join('');
+  
+  // Set default location
+  $('createLat').value = APP.userLocation.lat.toFixed(6);
+  $('createLng').value = APP.userLocation.lng.toFixed(6);
+  
+  $('createModal').classList.add('active');
+}
+
+function useCurrentLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      $('createLat').value = pos.coords.latitude.toFixed(6);
+      $('createLng').value = pos.coords.longitude.toFixed(6);
+    });
+  }
+}
+
+async function createEmergency() {
+  const hospital = APP.hospitals.find(h => h.hospitalId === $('createHospital').value);
+  
+  const emergency = {
+    category: $('createCategory').value,
+    priority: $('createPriority').value,
+    patient: {
+      name: $('createPatientName').value || 'Unknown',
+      phone: $('createPatientPhone').value || null,
+      age: parseInt($('createPatientAge').value) || null,
+      gender: $('createPatientGender').value || null,
+      bloodType: $('createBloodType').value || null,
+      allergies: $('createAllergies').value ? $('createAllergies').value.split(',').map(s => s.trim()).filter(Boolean) : [],
+      medicalHistory: $('createMedicalHistory').value ? $('createMedicalHistory').value.split(',').map(s => s.trim()).filter(Boolean) : [],
+      currentMedications: $('createMedications').value ? $('createMedications').value.split(',').map(s => s.trim()).filter(Boolean) : [],
+      insurance: $('createInsuranceProvider').value ? {
+        provider: $('createInsuranceProvider').value,
+        policyNumber: $('createPolicyNumber').value
+      } : null
+    },
+    pickup: {
+      address: $('createAddress').value || 'Location',
+      location: {
+        lat: parseFloat($('createLat').value) || APP.userLocation.lat,
+        lng: parseFloat($('createLng').value) || APP.userLocation.lng
+      }
+    },
+    destination: hospital ? {
+      hospitalId: hospital.hospitalId,
+      hospitalName: hospital.name,
+      location: hospital.location
+    } : null,
+    autoAssign: $('createAutoAssign').value === 'true',
+    createdBy: APP.user.odyserId
+  };
+  
+  await api('/api/emergencies', 'POST', emergency);
+  closeModal('createModal');
+  loadAllData();
+}
+
+// ============================================
+// EDIT EMERGENCY
+// ============================================
+function showEditModal(emergencyId) {
+  const e = APP.emergencies.find(x => x.emergencyId === emergencyId);
+  if (!e) return;
+  
+  APP.selectedEmergency = emergencyId;
+  
+  // Center map on emergency
+  if (APP.map && e.pickup?.location) {
+    APP.map.panTo(e.pickup.location);
+    APP.map.setZoom(15);
+  }
+  
+  const availableAmb = APP.ambulances.filter(a => a.status === 'AVAILABLE' && a.currentDriver);
+  const availableRiders = APP.riders.filter(r => r.socketId && r.status === 'AVAILABLE');
+  const allParamedics = (window.allUsers || []).filter(u => u.role === 'PARAMEDIC');
+  
+  // Fetch all users for paramedic assignment
+  api('/api/users').then(users => {
+    const availableParamedics = users.filter(u => u.role === 'PARAMEDIC' && u.socketId && u.status === 'AVAILABLE');
+    
+    $('editModalTitle').textContent = `🚨 ${e.emergencyId}`;
+    $('editModalBody').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="form-section">
+            <div class="form-section-title">👤 Patient Information <button class="btn btn-sm btn-outline" style="float:right;" onclick="toggleEditPatient('${e.emergencyId}')">✏️ Edit</button></div>
+            <div id="patientView_${e.emergencyId}">
+              <div class="info-grid">
+                <div class="info-row"><span class="info-label">Name</span><span class="info-value">${e.patient?.name || '-'}</span></div>
+                <div class="info-row"><span class="info-label">Phone</span><span class="info-value">${e.patient?.phone || '-'}</span></div>
+                <div class="info-row"><span class="info-label">Age</span><span class="info-value">${e.patient?.age || '-'}</span></div>
+                <div class="info-row"><span class="info-label">Gender</span><span class="info-value">${e.patient?.gender || '-'}</span></div>
+                <div class="info-row"><span class="info-label">Blood Type</span><span class="info-value" style="color:var(--danger);font-weight:700;">${e.patient?.bloodType || '-'}</span></div>
+              </div>
+              ${e.patient?.allergies?.length ? `<div class="allergy-warning"><div class="allergy-title">⚠️ ALLERGIES</div><div class="allergy-list">${e.patient.allergies.join(', ')}</div></div>` : ''}
+              ${e.patient?.medicalHistory?.length ? `<div style="margin-top:8px;font-size:12px;"><strong>History:</strong> ${e.patient.medicalHistory.join(', ')}</div>` : ''}
+              ${e.patient?.currentMedications?.length ? `<div style="margin-top:4px;font-size:12px;"><strong>Medications:</strong> ${e.patient.currentMedications.join(', ')}</div>` : ''}
+              ${e.patient?.insurance ? `<div class="insurance-box"><div class="insurance-title">🏥 Insurance</div><div style="font-size:12px;margin-top:4px;">${e.patient.insurance.provider} - ${e.patient.insurance.policyNumber}</div></div>` : ''}
+            </div>
+            <div id="patientEdit_${e.emergencyId}" class="hidden">
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Name</label><input type="text" id="editName_${e.emergencyId}" class="form-input" value="${e.patient?.name || ''}"></div>
+                <div class="form-group"><label class="form-label">Phone</label><input type="text" id="editPhone_${e.emergencyId}" class="form-input" value="${e.patient?.phone || ''}"></div>
+              </div>
+              <div class="form-row-3">
+                <div class="form-group"><label class="form-label">Age</label><input type="number" id="editAge_${e.emergencyId}" class="form-input" value="${e.patient?.age || ''}"></div>
+                <div class="form-group"><label class="form-label">Gender</label>
+                  <select id="editGender_${e.emergencyId}" class="form-select">
+                    <option value="">-</option>
+                    <option value="MALE" ${e.patient?.gender === 'MALE' ? 'selected' : ''}>Male</option>
+                    <option value="FEMALE" ${e.patient?.gender === 'FEMALE' ? 'selected' : ''}>Female</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label">Blood Type</label>
+                  <select id="editBlood_${e.emergencyId}" class="form-select">
+                    <option value="">-</option>
+                    ${['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(b => `<option value="${b}" ${e.patient?.bloodType === b ? 'selected' : ''}>${b}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Allergies</label><input type="text" id="editAllergies_${e.emergencyId}" class="form-input" value="${(e.patient?.allergies || []).join(', ')}"></div>
+              <div class="form-group"><label class="form-label">Medical History</label><input type="text" id="editHistory_${e.emergencyId}" class="form-input" value="${(e.patient?.medicalHistory || []).join(', ')}"></div>
+              <button class="btn btn-sm btn-primary" onclick="savePatient('${e.emergencyId}')">💾 Save Patient Info</button>
+            </div>
+          </div>
+          
+          <div class="form-section">
+            <div class="form-section-title">📍 Location</div>
+            <div class="info-row"><span class="info-label">Pickup</span><span class="info-value" style="font-size:11px;">${e.pickup?.address || '-'}</span></div>
+            <div class="info-row"><span class="info-label">Hospital</span><span class="info-value">${e.destination?.hospitalName || 'Not assigned'}</span></div>
+            <div class="form-group mt-2">
+              <label class="form-label">Change Hospital</label>
+              <select class="form-select" onchange="changeHospital('${e.emergencyId}', this.value)">
+                <option value="">-- Select --</option>
+                ${APP.hospitals.map(h => `<option value="${h.hospitalId}" ${e.destination?.hospitalId === h.hospitalId ? 'selected' : ''}>${h.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        <div>
+          <div class="form-section">
+            <div class="form-section-title">🚑 Assignment</div>
+            <div class="info-grid">
+              <div class="info-row"><span class="info-label">Ambulance</span><span class="info-value">${e.assignment?.ambulanceId || 'Not assigned'}</span></div>
+              <div class="info-row"><span class="info-label">Driver</span><span class="info-value">${e.assignment?.driverId || '-'}</span></div>
+              <div class="info-row"><span class="info-label">Paramedic</span><span class="info-value">${e.assignment?.paramedicId || '-'}</span></div>
+              <div class="info-row"><span class="info-label">Corridor</span><span class="info-value">${e.greenCorridor?.active ? '🟢 Active' : '⚪ Inactive'}</span></div>
+            </div>
+          </div>
+          
+          ${e.status === 'PENDING' ? `
+            <div class="assign-section">
+              <div class="form-section-title">📋 Assign Ambulance</div>
+              <div class="assign-grid">
+                ${availableAmb.length ? availableAmb.map(a => `
+                  <div class="assign-option" onclick="assignAmbulance('${e.emergencyId}', '${a.ambulanceId}', '${a.currentDriver}', '${a.currentParamedic || ''}')">
+                    <div class="assign-option-name">🚑 ${a.ambulanceId}</div>
+                    <div class="assign-option-detail">${a.type}</div>
+                  </div>
+                `).join('') : '<div style="grid-column:span 2;text-align:center;color:var(--text-secondary);padding:20px;">No available ambulances</div>'}
+              </div>
+            </div>
+          ` : ''}
+          
+          ${!e.assignment?.paramedicId && e.assignment?.ambulanceId ? `
+            <div class="assign-section">
+              <div class="form-section-title">⚕️ Assign Paramedic</div>
+              <div class="assign-grid">
+                ${availableParamedics.length ? availableParamedics.map(p => `
+                  <div class="assign-option" onclick="assignParamedic('${e.emergencyId}', '${p.odyserId}')">
+                    <div class="assign-option-name">⚕️ ${p.name}</div>
+                  </div>
+                `).join('') : '<div style="grid-column:span 2;text-align:center;color:var(--text-secondary);padding:20px;">No available paramedics</div>'}
+              </div>
+            </div>
+          ` : ''}
+          
+          <div class="assign-section">
+            <div class="form-section-title">🏍️ Riders (${e.assignment?.riders?.length || 0})</div>
+            <div class="rider-tags">
+              ${(e.assignment?.riders || []).map(r => `
+                <span class="rider-tag">${r.name} (${r.role}) <span class="remove" onclick="removeRider('${e.emergencyId}', '${r.odyserId}')">&times;</span></span>
+              `).join('') || '<span style="color:var(--text-secondary);font-size:12px;">No riders assigned</span>'}
+            </div>
+            <div class="assign-grid mt-2">
+              ${availableRiders.filter(r => !(e.assignment?.riders || []).find(ar => ar.odyserId === r.odyserId)).slice(0, 4).map(r => `
+                <div class="assign-option" onclick="addRider('${e.emergencyId}', '${r.odyserId}', '${r.name}')">
+                  <div class="assign-option-name">🏍️ ${r.name}</div>
+                  <div class="assign-option-detail">${r.riderType || 'Mobile'}</div>
+                </div>
+              `).join('') || '<div style="grid-column:span 2;text-align:center;color:var(--text-secondary);padding:10px;">No available riders</div>'}
+            </div>
+          </div>
+          
+          <div class="assign-section">
+            <div class="form-section-title">🔄 Status</div>
+            <div class="status-flow">
+              ${['PENDING', 'ASSIGNED', 'EN_ROUTE_PATIENT', 'AT_PATIENT', 'EN_ROUTE_HOSPITAL', 'AT_HOSPITAL', 'COMPLETED'].map(s => `
+                <button class="btn btn-sm ${e.status === s ? 'btn-primary' : 'btn-outline'}" onclick="updateStatus('${e.emergencyId}', '${s}')">${s.replace(/_/g, ' ')}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-section mt-3">
+        <div class="form-section-title">📋 Timeline</div>
+        <div style="max-height:150px;overflow-y:auto;">
+          ${(e.timeline || []).slice().reverse().map(t => `
+            <div style="padding:8px;border-left:2px solid var(--primary);margin-left:8px;margin-bottom:8px;padding-left:12px;">
+              <div style="font-size:11px;color:var(--text-secondary);">${new Date(t.timestamp).toLocaleString()}</div>
+              <div style="font-size:13px;font-weight:600;">${t.status}</div>
+              ${t.by ? `<div style="font-size:11px;color:var(--text-secondary);">by ${t.by}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    
+    $('editModal').classList.add('active');
+    renderTab();
+  });
+}
+
+function toggleEditPatient(emergencyId) {
+  const view = $(`patientView_${emergencyId}`);
+  const edit = $(`patientEdit_${emergencyId}`);
+  view.classList.toggle('hidden');
+  edit.classList.toggle('hidden');
+}
+
+async function savePatient(emergencyId) {
+  const patient = {
+    name: $(`editName_${emergencyId}`).value,
+    phone: $(`editPhone_${emergencyId}`).value,
+    age: parseInt($(`editAge_${emergencyId}`).value) || null,
+    gender: $(`editGender_${emergencyId}`).value,
+    bloodType: $(`editBlood_${emergencyId}`).value,
+    allergies: $(`editAllergies_${emergencyId}`).value.split(',').map(s => s.trim()).filter(Boolean),
+    medicalHistory: $(`editHistory_${emergencyId}`).value.split(',').map(s => s.trim()).filter(Boolean)
+  };
+  
+  await api(`/api/emergencies/${emergencyId}`, 'PUT', { patient, updatedBy: APP.user.odyserId });
+  loadAllData();
+}
+
+async function changeHospital(emergencyId, hospitalId) {
+  if (!hospitalId) return;
+  const hospital = APP.hospitals.find(h => h.hospitalId === hospitalId);
+  await api(`/api/emergencies/${emergencyId}`, 'PUT', {
+    destination: { hospitalId, hospitalName: hospital.name, location: hospital.location },
+    updatedBy: APP.user.odyserId
+  });
+  loadAllData();
+}
+
+function closeModal(id) {
+  $(id).classList.remove('active');
+  if (id === 'editModal') APP.selectedEmergency = null;
+  renderTab();
+}
+
+// ============================================
+// ASSIGNMENT ACTIONS
+// ============================================
+async function assignAmbulance(emergencyId, ambulanceId, driverId, paramedicId) {
+  await api(`/api/emergencies/${emergencyId}/assign`, 'PUT', { ambulanceId, driverId, paramedicId: paramedicId || null, by: APP.user.odyserId });
+  loadAllData();
+  showEditModal(emergencyId);
+}
+
+async function assignParamedic(emergencyId, paramedicId) {
+  await api(`/api/emergencies/${emergencyId}/assign-paramedic`, 'PUT', { paramedicId });
+  loadAllData();
+  showEditModal(emergencyId);
+}
+
+async function addRider(emergencyId, odyserId, name) {
+  const e = APP.emergencies.find(x => x.emergencyId === emergencyId);
+  const count = e?.assignment?.riders?.length || 0;
+  const role = count === 0 ? 'LEAD' : count === 1 ? 'SCOUT' : 'SUPPORT';
+  
+  await api(`/api/emergencies/${emergencyId}/riders`, 'POST', { riders: [{ odyserId, name, role }] });
+  loadAllData();
+  showEditModal(emergencyId);
+}
+
+async function removeRider(emergencyId, odyserId) {
+  await api(`/api/emergencies/${emergencyId}/riders/${odyserId}`, 'DELETE');
+  loadAllData();
+  showEditModal(emergencyId);
+}
+
+async function updateStatus(emergencyId, status) {
+  await api(`/api/emergencies/${emergencyId}/status`, 'PUT', { status, by: APP.user.odyserId });
+  loadAllData();
+  if (status === 'COMPLETED') {
+    closeModal('editModal');
+  } else {
+    showEditModal(emergencyId);
+  }
+}
+
+// ============================================
+// DEMO
+// ============================================
+async function triggerDemo() {
+  await api('/api/demo/emergency', 'POST', { location: APP.userLocation });
+  loadAllData();
+}
+
+// ============================================
+// INIT
+// ============================================
+init();
+$('loginPassword').addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AIMCRS Paramedic V14</title>
+  <style>
+    :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#1e293b;--text-secondary:#64748b;--primary:#059669;--primary-light:#d1fae5;--success:#16a34a;--success-light:#dcfce7;--warning:#f59e0b;--danger:#dc2626;--danger-light:#fee2e2;--radius:16px}
+    *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+    .screen{display:none;height:100%;flex-direction:column}.screen.active{display:flex}
+    .header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--primary);color:#fff}
+    .header-title{font-size:16px;font-weight:700}.header-subtitle{font-size:11px;opacity:0.9}
+    .logout-btn{padding:6px 12px;border-radius:8px;border:none;background:rgba(255,255,255,0.2);color:#fff;font-size:12px;font-weight:600}
+    .content{flex:1;overflow-y:auto;padding:16px;padding-bottom:100px}
+    .card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+    .card-title{font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;margin-bottom:12px}
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer;width:100%}
+    .btn-primary{background:var(--primary);color:#fff}.btn-success{background:var(--success);color:#fff}.btn-danger{background:var(--danger);color:#fff}.btn-outline{background:transparent;border:2px solid var(--border);color:var(--text)}.btn:disabled{opacity:0.5}
+    .form-group{margin-bottom:14px}.form-label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px}
+    .form-input,.form-select{width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;font-size:15px;background:var(--card)}
+    .badge{display:inline-flex;padding:4px 10px;border-radius:50px;font-size:11px;font-weight:700}
+    .badge-success{background:var(--success-light);color:var(--success)}.badge-danger{background:var(--danger-light);color:var(--danger)}.badge-warning{background:#fef3c7;color:var(--warning)}.badge-primary{background:var(--primary-light);color:var(--primary)}
+    .info-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.info-row:last-child{border-bottom:none}.info-label{color:var(--text-secondary)}.info-value{font-weight:600}
+    .vitals-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .vital-card{background:var(--bg);border-radius:12px;padding:14px;text-align:center;border:2px solid transparent}
+    .vital-card.danger{border-color:var(--danger);background:var(--danger-light)}
+    .vital-value{font-size:28px;font-weight:800;color:var(--primary)}.vital-card.danger .vital-value{color:var(--danger)}
+    .vital-label{font-size:11px;color:var(--text-secondary);text-transform:uppercase;margin-bottom:4px}
+    .vital-input{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:16px;text-align:center;margin-top:6px}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--border);padding:8px 0;padding-bottom:max(8px,env(safe-area-inset-bottom));z-index:100}
+    .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:none;border:none;color:var(--text-secondary);font-size:11px;font-weight:600}.nav-item.active{color:var(--primary)}.nav-item .nav-icon{font-size:22px}
+    .sos-btn{position:fixed;bottom:90px;right:16px;width:60px;height:60px;background:var(--danger);color:#fff;border:none;border-radius:50%;font-size:15px;font-weight:800;box-shadow:0 4px 15px rgba(220,38,38,0.4);z-index:99}
+    .voice-btn{position:fixed;bottom:90px;left:16px;width:60px;height:60px;background:var(--primary);color:#fff;border:none;border-radius:50%;font-size:22px;box-shadow:0 4px 15px rgba(5,150,105,0.4);z-index:99}
+    .voice-btn.listening{background:var(--danger);animation:pulse 1s infinite}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+    .voice-feedback{position:fixed;bottom:160px;left:16px;right:16px;background:var(--card);border-radius:12px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.15);z-index:99;display:none}.voice-feedback.active{display:block}
+    .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}.modal.active{display:flex}
+    .modal-card{background:var(--card);border-radius:var(--radius);width:100%;max-width:400px;overflow:hidden}
+    .modal-header{background:linear-gradient(135deg,var(--danger),#b91c1c);color:#fff;padding:24px;text-align:center}.modal-header-icon{font-size:48px;margin-bottom:12px}.modal-header-title{font-size:20px;font-weight:700}
+    .modal-body{padding:20px}.modal-actions{display:flex;gap:10px;padding:16px;border-top:1px solid var(--border)}.modal-actions .btn{flex:1}
+    .allergy-box{background:var(--danger-light);border:2px solid var(--danger);border-radius:12px;padding:14px;margin-bottom:12px}
+    .allergy-title{color:var(--danger);font-weight:700;font-size:12px;text-transform:uppercase}.allergy-list{color:var(--danger);font-weight:600;margin-top:6px;font-size:15px}
+    .gps-status{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--success-light);border-radius:8px;font-size:12px;color:var(--success);margin-bottom:12px}
+    .gps-dot{width:8px;height:8px;background:currentColor;border-radius:50%;animation:blink 1.5s infinite}@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+    .connection-banner{position:fixed;top:0;left:0;right:0;background:var(--danger);color:#fff;padding:10px;text-align:center;font-size:13px;font-weight:600;z-index:1001;display:none}.connection-banner.show{display:block}
+    .login-container{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:24px;background:linear-gradient(180deg,var(--primary-light) 0%,var(--bg) 100%)}
+    .login-logo{text-align:center;margin-bottom:32px}.login-logo-icon{font-size:64px}.login-logo-title{font-size:26px;font-weight:800;color:var(--primary)}.login-logo-subtitle{font-size:14px;color:var(--text-secondary)}
+    .login-card{background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:0 4px 20px rgba(0,0,0,0.1)}.login-error{background:var(--danger-light);color:var(--danger);padding:12px;border-radius:8px;margin-bottom:14px;font-size:13px;display:none;text-align:center}
+    .login-footer{text-align:center;margin-top:20px;font-size:12px;color:var(--text-secondary)}.hidden{display:none!important}.mt-2{margin-top:8px}.mt-3{margin-top:12px}
+    .timeline{border-left:3px solid var(--primary);margin-left:12px;padding-left:20px}
+    .timeline-item{position:relative;padding-bottom:16px}.timeline-item:last-child{padding-bottom:0}
+    .timeline-item::before{content:'';position:absolute;left:-26px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--primary)}
+    .timeline-time{font-size:11px;color:var(--text-secondary)}.timeline-status{font-weight:600;font-size:14px}
+  </style>
+</head>
+<body>
+<div id="connectionBanner" class="connection-banner">⚠️ Connection Lost</div>
+
+<div id="loginScreen" class="screen active">
+  <div class="login-container">
+    <div class="login-logo"><div class="login-logo-icon">⚕️</div><div class="login-logo-title">AIMCRS Paramedic</div><div class="login-logo-subtitle">V14 • Voice Vitals • Real-time Sync</div></div>
+    <div class="login-card">
+      <div id="loginError" class="login-error"></div>
+      <div class="form-group"><label class="form-label">Username</label><input type="text" id="loginUsername" class="form-input" value="para1"></div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" id="loginPassword" class="form-input" value="pass123"></div>
+      <button class="btn btn-primary" onclick="login()">Sign In</button>
+    </div>
+    <div class="login-footer">Demo: para1, para2, para3 / pass123</div>
+  </div>
+</div>
+
+<div id="mainScreen" class="screen">
+  <div class="header"><div><div class="header-title">⚕️ <span id="headerName">Paramedic</span></div><div class="header-subtitle" id="headerStatus">Online • Ready</div></div><button class="logout-btn" onclick="logout()">Logout</button></div>
+  <div class="content" id="mainContent"></div>
+  <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+  <button class="sos-btn" onclick="triggerSOS()">SOS</button>
+  <div class="voice-feedback" id="voiceFeedback"><div id="voiceText" style="font-weight:600;">Listening...</div><div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Say: "BP 120 over 80", "pulse 90", "oxygen 98", "send vitals"</div></div>
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-item" data-tab="patient" onclick="switchTab('patient')"><span class="nav-icon">👤</span>Patient</button>
+    <button class="nav-item" data-tab="vitals" onclick="switchTab('vitals')"><span class="nav-icon">💓</span>Vitals</button>
+  </nav>
+</div>
+
+<div id="alertModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header"><div class="modal-header-icon">🚨</div><div class="modal-header-title">EMERGENCY ASSIGNMENT</div></div>
+    <div class="modal-body" id="alertModalBody"></div>
+    <div class="modal-actions"><button class="btn btn-success" onclick="acceptEmergency()">Accept Assignment</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+<script>
+const API_URL = window.location.origin;
+
+const APP = {
+  user: null, socket: null, emergency: null, location: { lat: 13.0827, lng: 80.2707 },
+  currentTab: 'home', vitals: { bp: '', pulse: '', spo2: '', temp: '', rr: '', gcs: '' },
+  voiceRecognition: null, isListening: false
+};
+
+const $ = id => document.getElementById(id);
+const showScreen = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+
+async function init() {
+  if (navigator.geolocation) {
+    navigator.geolocation.watchPosition(
+      pos => { APP.location = { lat: pos.coords.latitude, lng: pos.coords.longitude }; sendGPS(); },
+      () => {},
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+    );
+  }
+  initVoiceRecognition();
+}
+
+function sendGPS() {
+  if (!APP.user) return;
+  fetch(`${API_URL}/api/gps/update`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ paramedicId: APP.user.odyserId, latitude: APP.location.lat, longitude: APP.location.lng })
+  }).catch(() => {});
+}
+
+async function api(endpoint, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  return await fetch(`${API_URL}${endpoint}`, opts).then(r => r.json());
+}
+
+// Voice
+function initVoiceRecognition() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  APP.voiceRecognition = new SR();
+  APP.voiceRecognition.continuous = false;
+  APP.voiceRecognition.interimResults = true;
+  APP.voiceRecognition.lang = 'en-US';
+  APP.voiceRecognition.onresult = (e) => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join('').toLowerCase();
+    $('voiceText').textContent = t;
+    if (e.results[0].isFinal) processVoiceCommand(t);
+  };
+  APP.voiceRecognition.onend = () => {
+    APP.isListening = false;
+    $('voiceBtn').classList.remove('listening');
+    $('voiceFeedback').classList.remove('active');
+  };
+}
+
+function toggleVoice() {
+  if (!APP.voiceRecognition) { alert('Voice not supported'); return; }
+  if (APP.isListening) { APP.voiceRecognition.stop(); }
+  else {
+    APP.isListening = true;
+    $('voiceBtn').classList.add('listening');
+    $('voiceFeedback').classList.add('active');
+    $('voiceText').textContent = 'Listening...';
+    APP.voiceRecognition.start();
+  }
+}
+
+function processVoiceCommand(t) {
+  const speak = m => { if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(m)); };
+  
+  // BP: "bp 120 over 80" or "blood pressure 120 over 80"
+  const bpMatch = t.match(/(?:bp|blood pressure)\s*(\d+)\s*(?:over|\/)\s*(\d+)/);
+  if (bpMatch) { APP.vitals.bp = `${bpMatch[1]}/${bpMatch[2]}`; speak(`BP ${bpMatch[1]} over ${bpMatch[2]}`); switchTab('vitals'); return; }
+  
+  // Pulse: "pulse 90" or "heart rate 90"
+  const pulseMatch = t.match(/(?:pulse|heart rate)\s*(\d+)/);
+  if (pulseMatch) { APP.vitals.pulse = pulseMatch[1]; speak(`Pulse ${pulseMatch[1]}`); switchTab('vitals'); return; }
+  
+  // SpO2: "oxygen 98" or "spo2 98" or "saturation 98"
+  const o2Match = t.match(/(?:oxygen|spo2|saturation|o2)\s*(\d+)/);
+  if (o2Match) { APP.vitals.spo2 = o2Match[1]; speak(`Oxygen ${o2Match[1]}`); switchTab('vitals'); return; }
+  
+  // Temp: "temperature 98.6" or "temp 37"
+  const tempMatch = t.match(/(?:temp|temperature)\s*([\d.]+)/);
+  if (tempMatch) { APP.vitals.temp = tempMatch[1]; speak(`Temperature ${tempMatch[1]}`); switchTab('vitals'); return; }
+  
+  // GCS: "gcs 15" or "glasgow 15"
+  const gcsMatch = t.match(/(?:gcs|glasgow)\s*(\d+)/);
+  if (gcsMatch) { APP.vitals.gcs = gcsMatch[1]; speak(`GCS ${gcsMatch[1]}`); switchTab('vitals'); return; }
+  
+  // Commands
+  if (t.includes('accept') && $('alertModal').classList.contains('active')) { acceptEmergency(); speak('Accepted'); }
+  else if (t.includes('send') || t.includes('submit')) { submitVitals(); speak('Vitals sent'); }
+  else if (t.includes('patient')) { switchTab('patient'); }
+  else if (t.includes('vitals')) { switchTab('vitals'); }
+  else if (t.includes('sos') || t.includes('help')) { triggerSOS(); speak('SOS sent'); }
+}
+
+// Auth
+async function login() {
+  try {
+    const data = await api('/api/auth/login', 'POST', { username: $('loginUsername').value, password: $('loginPassword').value });
+    if (!data.success || data.user.role !== 'PARAMEDIC') {
+      $('loginError').textContent = data.error || 'Paramedic access only';
+      $('loginError').style.display = 'block';
+      return;
+    }
+    APP.user = data.user;
+    initWebSocket();
+    $('headerName').textContent = APP.user.name;
+    $('headerStatus').textContent = 'Online • Ready';
+    showScreen('mainScreen');
+    renderStandby();
+  } catch (e) {
+    $('loginError').textContent = 'Connection failed';
+    $('loginError').style.display = 'block';
+  }
+}
+
+function logout() {
+  if (APP.socket) APP.socket.disconnect();
+  APP.user = null;
+  APP.emergency = null;
+  showScreen('loginScreen');
+}
+
+function initWebSocket() {
+  APP.socket = io(API_URL, { transports: ['websocket', 'polling'] });
+  APP.socket.on('connect', () => {
+    $('connectionBanner').classList.remove('show');
+    APP.socket.emit('authenticate', { odyserId: APP.user.odyserId });
+    console.log('Paramedic authenticated:', APP.user.odyserId);
+  });
+  APP.socket.on('disconnect', () => $('connectionBanner').classList.add('show'));
+  
+  // CRITICAL: Listen for emergency assignments
+  APP.socket.on('emergency_assigned', e => {
+    console.log('🚨 PARAMEDIC: Emergency assigned:', e.emergencyId);
+    showEmergencyAlert(e);
+  });
+  
+  APP.socket.on('emergency_update', e => {
+    if (APP.emergency?.emergencyId === e.emergencyId) {
+      APP.emergency = e;
+      if (APP.currentTab === 'home') renderHome();
+    }
+  });
+  
+  APP.socket.on('new_emergency', e => {
+    console.log('New emergency awareness:', e.emergencyId);
+  });
+}
+
+// Main
+function switchTab(tab) {
+  APP.currentTab = tab;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+  if (!APP.emergency) return renderStandby();
+  switch (tab) {
+    case 'home': renderHome(); break;
+    case 'patient': renderPatient(); break;
+    case 'vitals': renderVitals(); break;
+  }
+}
+
+function renderStandby() {
+  $('bottomNav').style.display = 'none';
+  $('mainContent').innerHTML = `
+    <div class="gps-status"><div class="gps-dot"></div><span>GPS: ${APP.location.lat.toFixed(5)}, ${APP.location.lng.toFixed(5)}</span></div>
+    <div class="card" style="text-align:center;padding:50px 20px;">
+      <div style="font-size:72px;margin-bottom:16px;">⚕️</div>
+      <div style="font-size:22px;font-weight:700;">Ready for Assignment</div>
+      <div style="color:var(--text-secondary);margin-top:8px;margin-bottom:16px;">Waiting for emergency dispatch</div>
+      <span class="badge badge-success" style="font-size:13px;padding:6px 14px;">● Online</span>
+    </div>
+    <div class="card">
+      <div class="card-title">🎤 Voice Commands</div>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.7;">Tap the microphone and say:<br>
+      <strong>"BP 120 over 80"</strong> - Record blood pressure<br>
+      <strong>"pulse 90"</strong> - Record heart rate<br>
+      <strong>"oxygen 98"</strong> - Record SpO2<br>
+      <strong>"send vitals"</strong> - Submit to hospital</p>
+    </div>
+  `;
+}
+
+function renderHome() {
+  $('bottomNav').style.display = 'flex';
+  const e = APP.emergency;
+  if (!e) return renderStandby();
+  
+  $('mainContent').innerHTML = `
+    <div class="card" style="border-left:4px solid var(--danger);">
+      <div class="card-title">🚨 Active Emergency</div>
+      <div class="info-row"><span class="info-label">ID</span><span class="info-value">${e.emergencyId.slice(-8)}</span></div>
+      <div class="info-row"><span class="info-label">Type</span><span class="badge badge-danger">${e.category}</span></div>
+      <div class="info-row"><span class="info-label">Status</span><span class="badge badge-warning">${e.status.replace(/_/g, ' ')}</span></div>
+      <div class="info-row"><span class="info-label">Patient</span><span class="info-value">${e.patient?.name || 'Unknown'}</span></div>
+      <div class="info-row"><span class="info-label">Blood Type</span><span class="info-value" style="color:var(--danger);font-weight:700;">${e.patient?.bloodType || '-'}</span></div>
+      <div class="info-row"><span class="info-label">Ambulance</span><span class="info-value">${e.assignment?.ambulanceId || '-'}</span></div>
+      <div class="info-row"><span class="info-label">Hospital</span><span class="info-value">${e.destination?.hospitalName || '-'}</span></div>
+    </div>
+    ${e.patient?.allergies?.length ? `<div class="allergy-box"><div class="allergy-title">⚠️ ALLERGIES - CRITICAL</div><div class="allergy-list">${e.patient.allergies.join(', ')}</div></div>` : ''}
+    <div class="card">
+      <div class="card-title">💓 Latest Vitals</div>
+      <div class="vitals-grid">
+        <div class="vital-card ${APP.vitals.pulse && parseInt(APP.vitals.pulse) > 100 ? 'danger' : ''}"><div class="vital-label">BP</div><div class="vital-value">${APP.vitals.bp || '-'}</div></div>
+        <div class="vital-card ${APP.vitals.pulse && parseInt(APP.vitals.pulse) > 100 ? 'danger' : ''}"><div class="vital-label">Pulse</div><div class="vital-value">${APP.vitals.pulse || '-'}</div></div>
+        <div class="vital-card ${APP.vitals.spo2 && parseInt(APP.vitals.spo2) < 95 ? 'danger' : ''}"><div class="vital-label">SpO2</div><div class="vital-value">${APP.vitals.spo2 || '-'}${APP.vitals.spo2 ? '%' : ''}</div></div>
+        <div class="vital-card"><div class="vital-label">GCS</div><div class="vital-value">${APP.vitals.gcs || '-'}</div></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="switchTab('vitals')">📝 Update Vitals</button>
+  `;
+}
+
+function renderPatient() {
+  $('bottomNav').style.display = 'flex';
+  const p = APP.emergency?.patient;
+  if (!p) return $('mainContent').innerHTML = '<div class="card">No patient data available</div>';
+  
+  $('mainContent').innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div style="font-size:64px;">👤</div>
+      <div style="font-size:24px;font-weight:700;margin-top:8px;">${p.name || 'Unknown'}</div>
+      <div style="color:var(--text-secondary);font-size:15px;">${p.age || '-'} years • ${p.gender || '-'}</div>
+      <div class="badge badge-danger" style="margin-top:12px;font-size:14px;padding:6px 14px;">Blood: ${p.bloodType || 'Unknown'}</div>
+    </div>
+    ${p.allergies?.length ? `<div class="allergy-box"><div class="allergy-title">⚠️ ALLERGIES - DO NOT ADMINISTER</div><div class="allergy-list">${p.allergies.join(', ')}</div></div>` : ''}
+    <div class="card">
+      <div class="card-title">📋 Medical History</div>
+      ${(p.medicalHistory || []).map(h => `<div style="padding:10px 0;border-bottom:1px solid var(--border);">• ${h}</div>`).join('') || '<p style="color:var(--text-secondary);">No history recorded</p>'}
+    </div>
+    ${p.currentMedications?.length ? `
+      <div class="card">
+        <div class="card-title">💊 Current Medications</div>
+        ${p.currentMedications.map(m => `<div style="padding:10px 0;border-bottom:1px solid var(--border);">• ${m}</div>`).join('')}
+      </div>
+    ` : ''}
+    <div class="card">
+      <div class="card-title">📞 Emergency Contact</div>
+      <div class="info-row"><span class="info-label">Name</span><span class="info-value">${p.emergencyContact?.name || '-'}</span></div>
+      <div class="info-row"><span class="info-label">Phone</span><span class="info-value">${p.emergencyContact?.phone || '-'}</span></div>
+    </div>
+    ${p.insurance ? `
+      <div class="card">
+        <div class="card-title">🏥 Insurance</div>
+        <div class="info-row"><span class="info-label">Provider</span><span class="info-value">${p.insurance.provider}</span></div>
+        <div class="info-row"><span class="info-label">Policy #</span><span class="info-value">${p.insurance.policyNumber}</span></div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderVitals() {
+  $('bottomNav').style.display = 'flex';
+  $('mainContent').innerHTML = `
+    <div class="card">
+      <div class="card-title">💓 Record Vitals (or use voice commands)</div>
+      <div class="vitals-grid">
+        <div class="vital-card">
+          <div class="vital-label">Blood Pressure</div>
+          <input type="text" class="vital-input" id="vitalBP" placeholder="120/80" value="${APP.vitals.bp}" onchange="APP.vitals.bp=this.value">
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">Pulse (bpm)</div>
+          <input type="number" class="vital-input" id="vitalPulse" placeholder="72" value="${APP.vitals.pulse}" onchange="APP.vitals.pulse=this.value">
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">SpO2 (%)</div>
+          <input type="number" class="vital-input" id="vitalSpO2" placeholder="98" value="${APP.vitals.spo2}" onchange="APP.vitals.spo2=this.value">
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">Temperature</div>
+          <input type="text" class="vital-input" id="vitalTemp" placeholder="98.6" value="${APP.vitals.temp}" onchange="APP.vitals.temp=this.value">
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">Resp Rate</div>
+          <input type="number" class="vital-input" id="vitalRR" placeholder="16" value="${APP.vitals.rr}" onchange="APP.vitals.rr=this.value">
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">GCS Score</div>
+          <input type="number" class="vital-input" id="vitalGCS" placeholder="15" value="${APP.vitals.gcs}" onchange="APP.vitals.gcs=this.value">
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-success" onclick="submitVitals()">📤 Send Vitals to Hospital</button>
+    <div class="card mt-3">
+      <div class="card-title">📜 Vitals History</div>
+      <div class="timeline">
+        ${(APP.emergency?.vitals || []).slice(-5).reverse().map(v => `
+          <div class="timeline-item">
+            <div class="timeline-time">${new Date(v.timestamp).toLocaleTimeString()}</div>
+            <div class="timeline-status">BP: ${v.bp || '-'} | Pulse: ${v.pulse || '-'} | SpO2: ${v.spo2 || '-'}</div>
+          </div>
+        `).join('') || '<p style="color:var(--text-secondary);">No vitals recorded yet</p>'}
+      </div>
+    </div>
+  `;
+}
+
+async function submitVitals() {
+  if (!APP.emergency) return;
+  
+  APP.vitals = {
+    bp: $('vitalBP')?.value || APP.vitals.bp,
+    pulse: $('vitalPulse')?.value || APP.vitals.pulse,
+    spo2: $('vitalSpO2')?.value || APP.vitals.spo2,
+    temp: $('vitalTemp')?.value || APP.vitals.temp,
+    rr: $('vitalRR')?.value || APP.vitals.rr,
+    gcs: $('vitalGCS')?.value || APP.vitals.gcs
+  };
+  
+  await api(`/api/emergencies/${APP.emergency.emergencyId}/vitals`, 'POST', {
+    ...APP.vitals,
+    recordedBy: APP.user.odyserId
+  });
+  
+  alert('✅ Vitals sent to hospital!');
+  renderHome();
+}
+
+function showEmergencyAlert(e) {
+  APP.emergency = e;
+  $('alertModalBody').innerHTML = `
+    <div class="info-row"><span class="info-label">Emergency</span><span class="info-value">${e.emergencyId.slice(-8)}</span></div>
+    <div class="info-row"><span class="info-label">Type</span><span class="badge badge-danger">${e.category}</span></div>
+    <div class="info-row"><span class="info-label">Priority</span><span class="info-value">${e.priority}</span></div>
+    <div class="info-row"><span class="info-label">Patient</span><span class="info-value">${e.patient?.name || 'Unknown'}${e.patient?.age ? `, ${e.patient.age}y` : ''}</span></div>
+    <div class="info-row"><span class="info-label">Blood Type</span><span class="info-value" style="color:var(--danger);font-weight:700;">${e.patient?.bloodType || '-'}</span></div>
+    <div class="info-row"><span class="info-label">Ambulance</span><span class="info-value">${e.assignment?.ambulanceId || '-'}</span></div>
+    ${e.patient?.allergies?.length ? `<div class="allergy-box" style="margin-top:12px;"><div class="allergy-title">⚠️ ALLERGIES</div><div class="allergy-list">${e.patient.allergies.join(', ')}</div></div>` : ''}
+  `;
+  $('alertModal').classList.add('active');
+  
+  if ('speechSynthesis' in window) {
+    speechSynthesis.speak(new SpeechSynthesisUtterance(`Emergency assignment. ${e.category}. ${e.patient?.allergies?.length ? `Warning: Patient has allergies: ${e.patient.allergies.join(', ')}` : ''}`));
+  }
+}
+
+function acceptEmergency() {
+  $('alertModal').classList.remove('active');
+  $('headerStatus').textContent = `${APP.emergency.assignment?.ambulanceId || 'AMB'} • Active`;
+  renderHome();
+}
+
+function triggerSOS() {
+  if (APP.socket) APP.socket.emit('sos_trigger', { location: APP.location, emergencyId: APP.emergency?.emergencyId, role: 'PARAMEDIC' });
+  alert('🆘 SOS Alert Sent!');
+}
+
+init();
+$('loginPassword').addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIMCRS V14 - AI-powered Medical Crisis Response System</title>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #1e293b; --text-secondary: #64748b; --primary: #2563eb; --success: #16a34a; --warning: #f59e0b; --danger: #dc2626; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    
+    .header { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%); color: white; padding: 60px 20px; text-align: center; }
+    .header-icon { font-size: 80px; margin-bottom: 20px; }
+    .header-title { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+    .header-subtitle { font-size: 18px; opacity: 0.9; margin-bottom: 24px; }
+    .header-version { display: inline-block; background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 50px; font-size: 14px; font-weight: 600; }
+    
+    .status-bar { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 20px; display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+    .status-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .status-dot.green { background: var(--success); animation: pulse 2s infinite; }
+    .status-dot.yellow { background: var(--warning); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    
+    .main { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+    
+    .section-title { font-size: 24px; font-weight: 700; margin-bottom: 24px; text-align: center; }
+    
+    .apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px; }
+    
+    .app-card { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; }
+    .app-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+    .app-card-header { padding: 24px; text-align: center; color: white; }
+    .app-card-header.dashboard { background: linear-gradient(135deg, #1e40af, #2563eb); }
+    .app-card-header.driver { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .app-card-header.rider { background: linear-gradient(135deg, #c2410c, #f97316); }
+    .app-card-header.paramedic { background: linear-gradient(135deg, #047857, #10b981); }
+    .app-card-header.hospital { background: linear-gradient(135deg, #15803d, #22c55e); }
+    .app-icon { font-size: 48px; margin-bottom: 12px; }
+    .app-name { font-size: 20px; font-weight: 700; }
+    .app-desc { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+    .app-card-body { padding: 20px; }
+    .app-features { list-style: none; margin-bottom: 16px; }
+    .app-features li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+    .app-features li:last-child { border-bottom: none; }
+    .app-features li::before { content: "✓"; color: var(--success); font-weight: 700; }
+    .credentials { background: #f1f5f9; border-radius: 8px; padding: 12px; font-size: 12px; }
+    .credentials-title { font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; }
+    .credentials-list { color: var(--text); }
+    .app-link { display: block; text-align: center; padding: 14px; background: var(--primary); color: white; text-decoration: none; font-weight: 600; font-size: 14px; margin: 16px 20px 20px; border-radius: 10px; transition: background 0.2s; }
+    .app-link:hover { background: #1d4ed8; }
+    
+    .features-section { background: var(--card); border-radius: 16px; padding: 40px; margin-bottom: 40px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-top: 24px; }
+    .feature-item { text-align: center; padding: 20px; }
+    .feature-icon { font-size: 40px; margin-bottom: 12px; }
+    .feature-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .feature-desc { font-size: 12px; color: var(--text-secondary); }
+    
+    .setup-section { background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 16px; padding: 30px; margin-bottom: 40px; }
+    .setup-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    .setup-steps { list-style: none; }
+    .setup-steps li { padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.1); font-size: 14px; display: flex; gap: 12px; }
+    .setup-steps li:last-child { border-bottom: none; }
+    .step-num { width: 28px; height: 28px; background: var(--warning); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+    
+    .footer { text-align: center; padding: 30px 20px; color: var(--text-secondary); font-size: 13px; }
+    .footer a { color: var(--primary); text-decoration: none; }
+    
+    @media (max-width: 768px) {
+      .header { padding: 40px 20px; }
+      .header-title { font-size: 28px; }
+      .status-bar { gap: 16px; }
+      .apps-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-icon">🚑</div>
+    <h1 class="header-title">AIMCRS</h1>
+    <p class="header-subtitle">AI-powered Medical Crisis Response System</p>
+    <span class="header-version">Version 14 • Production Ready</span>
+  </header>
+  
+  <div class="status-bar">
+    <div class="status-item"><span class="status-dot green"></span> Server Online</div>
+    <div class="status-item"><span class="status-dot green"></span> GPS Tracking</div>
+    <div class="status-item"><span class="status-dot green"></span> Real-time Maps</div>
+    <div class="status-item"><span class="status-dot green"></span> Voice Control</div>
+    <div class="status-item"><span class="status-dot green"></span> Live Traffic</div>
+  </div>
+  
+  <main class="main">
+    <h2 class="section-title">🚀 Applications</h2>
+    
+    <div class="apps-grid">
+      <!-- Dashboard -->
+      <div class="app-card">
+        <div class="app-card-header dashboard">
+          <div class="app-icon">🎛️</div>
+          <div class="app-name">Control Room</div>
+          <div class="app-desc">Command & Dispatch Center</div>
+        </div>
+        <div class="app-card-body">
+          <ul class="app-features">
+            <li>Real-time Google Maps with traffic</li>
+            <li>Full patient info entry & editing</li>
+            <li>Manual unit assignment</li>
+            <li>Green corridor visualization</li>
+            <li>SOS alerts management</li>
+          </ul>
+          <div class="credentials">
+            <div class="credentials-title">Login Credentials</div>
+            <div class="credentials-list">admin / admin123</div>
+          </div>
+        </div>
+        <a href="/dashboard.html" class="app-link">Open Dashboard →</a>
+      </div>
+      
+      <!-- Driver -->
+      <div class="app-card">
+        <div class="app-card-header driver">
+          <div class="app-icon">🚑</div>
+          <div class="app-name">Driver App</div>
+          <div class="app-desc">Ambulance Driver Interface</div>
+        </div>
+        <div class="app-card-body">
+          <ul class="app-features">
+            <li>Real ETA with Google Directions</li>
+            <li>Live traffic routing</li>
+            <li>Voice commands</li>
+            <li>Pre-shift maintenance checklist</li>
+            <li>Patient allergies display</li>
+          </ul>
+          <div class="credentials">
+            <div class="credentials-title">Login Credentials</div>
+            <div class="credentials-list">driver1, driver2, driver3 / pass123</div>
+          </div>
+        </div>
+        <a href="/driver-app.html" class="app-link">Open Driver App →</a>
+      </div>
+      
+      <!-- Rider -->
+      <div class="app-card">
+        <div class="app-card-header rider">
+          <div class="app-icon">🏍️</div>
+          <div class="app-name">Rider App</div>
+          <div class="app-desc">Green Corridor Scout</div>
+        </div>
+        <div class="app-card-body">
+          <ul class="app-features">
+            <li>Junction assignment alerts</li>
+            <li>LED control panel</li>
+            <li>Real ETA to position</li>
+            <li>Ambulance distance tracking</li>
+            <li>Voice commands</li>
+          </ul>
+          <div class="credentials">
+            <div class="credentials-title">Login Credentials</div>
+            <div class="credentials-list">rider1, rider2, rider3, rider4 / pass123</div>
+          </div>
+        </div>
+        <a href="/rider-app.html" class="app-link">Open Rider App →</a>
+      </div>
+      
+      <!-- Paramedic -->
+      <div class="app-card">
+        <div class="app-card-header paramedic">
+          <div class="app-icon">⚕️</div>
+          <div class="app-name">Paramedic App</div>
+          <div class="app-desc">Medical Professional Interface</div>
+        </div>
+        <div class="app-card-body">
+          <ul class="app-features">
+            <li>Emergency assignment alerts</li>
+            <li>Vitals recording & submission</li>
+            <li>Patient medical history view</li>
+            <li>Real-time hospital sync</li>
+            <li>Voice commands</li>
+          </ul>
+          <div class="credentials">
+            <div class="credentials-title">Login Credentials</div>
+            <div class="credentials-list">para1, para2, para3 / pass123</div>
+          </div>
+        </div>
+        <a href="/paramedic-app.html" class="app-link">Open Paramedic App →</a>
+      </div>
+      
+      <!-- Hospital -->
+      <div class="app-card">
+        <div class="app-card-header hospital">
+          <div class="app-icon">🏥</div>
+          <div class="app-name">Hospital App</div>
+          <div class="app-desc">ER Dashboard</div>
+        </div>
+        <div class="app-card-body">
+          <ul class="app-features">
+            <li>Early patient notification</li>
+            <li>Real-time vitals updates</li>
+            <li>Insurance verification</li>
+            <li>Allergy warnings</li>
+            <li>Capacity management</li>
+          </ul>
+          <div class="credentials">
+            <div class="credentials-title">Login Credentials</div>
+            <div class="credentials-list">hospital1, hospital2, hospital3 / pass123</div>
+          </div>
+        </div>
+        <a href="/hospital-app.html" class="app-link">Open Hospital App →</a>
+      </div>
+    </div>
+    
+    <div class="features-section">
+      <h2 class="section-title">✨ V14 Features</h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon">🗺️</div>
+          <div class="feature-name">Real Google Maps</div>
+          <div class="feature-desc">Live traffic, directions & ETA</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🎤</div>
+          <div class="feature-name">Voice Control</div>
+          <div class="feature-desc">Hands-free operation</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">📝</div>
+          <div class="feature-name">Full Patient Data</div>
+          <div class="feature-desc">Blood type, allergies, history</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">✏️</div>
+          <div class="feature-name">Edit Everything</div>
+          <div class="feature-desc">Update any field anytime</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🔔</div>
+          <div class="feature-name">Proper Alerts</div>
+          <div class="feature-desc">All roles get notifications</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">💳</div>
+          <div class="feature-name">Insurance</div>
+          <div class="feature-desc">Pre-approval workflow</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="setup-section">
+      <div class="setup-title">⚙️ Setup Instructions</div>
+      <ol class="setup-steps">
+        <li><span class="step-num">1</span> Add <strong>GOOGLE_MAPS_API_KEY</strong> to Replit Secrets for maps & directions</li>
+        <li><span class="step-num">2</span> Run <code>npm install</code> to install dependencies</li>
+        <li><span class="step-num">3</span> Click <strong>Run</strong> to start the server</li>
+        <li><span class="step-num">4</span> Open Dashboard and click <strong>Demo</strong> to create test emergency</li>
+        <li><span class="step-num">5</span> Login to Driver, Rider, Paramedic, Hospital apps to see alerts</li>
+      </ol>
+    </div>
+  </main>
+  
+  <footer class="footer">
+    <p>AIMCRS V14 • AI-powered Medical Crisis Response System</p>
+    <p>© 2025 <a href="#">AIMCRS</a> • Built for saving lives</p>
+  </footer>
+</body>
+</html>

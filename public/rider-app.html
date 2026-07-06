@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AIMCRS Rider V14</title>
+  <style>
+    :root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#1e293b;--text-secondary:#64748b;--primary:#f97316;--primary-light:#ffedd5;--success:#16a34a;--success-light:#dcfce7;--warning:#f59e0b;--danger:#dc2626;--danger-light:#fee2e2;--radius:16px}
+    *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+    .screen{display:none;height:100%;flex-direction:column}.screen.active{display:flex}
+    .header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--primary);color:#fff}
+    .header-title{font-size:16px;font-weight:700}.header-subtitle{font-size:11px;opacity:0.9}
+    .logout-btn{padding:6px 12px;border-radius:8px;border:none;background:rgba(255,255,255,0.2);color:#fff;font-size:12px;font-weight:600}
+    .content{flex:1;overflow-y:auto;padding:16px;padding-bottom:100px}
+    .card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+    .card-title{font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;margin-bottom:12px}
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer;width:100%}
+    .btn-primary{background:var(--primary);color:#fff}.btn-success{background:var(--success);color:#fff}.btn-danger{background:var(--danger);color:#fff}.btn-outline{background:transparent;border:2px solid var(--border);color:var(--text)}.btn:disabled{opacity:0.5}
+    .form-group{margin-bottom:14px}.form-label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px}
+    .form-input,.form-select{width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;font-size:15px;background:var(--card)}
+    .badge{display:inline-flex;padding:4px 10px;border-radius:50px;font-size:11px;font-weight:700}
+    .badge-success{background:var(--success-light);color:var(--success)}.badge-danger{background:var(--danger-light);color:var(--danger)}.badge-warning{background:#fef3c7;color:var(--warning)}.badge-primary{background:var(--primary-light);color:var(--primary)}
+    .eta-box{background:linear-gradient(135deg,#f97316,#ea580c);border-radius:var(--radius);padding:24px;color:#fff;text-align:center;margin-bottom:12px}
+    .eta-label{font-size:12px;opacity:0.9;text-transform:uppercase}.eta-time{font-size:56px;font-weight:800;line-height:1;margin:8px 0}.eta-sub{font-size:13px;opacity:0.9}
+    .distance-box{background:var(--card);border:2px solid var(--primary);border-radius:var(--radius);padding:16px;text-align:center;margin-bottom:12px;cursor:pointer}
+    .distance-value{font-size:36px;font-weight:800;color:var(--primary)}.distance-label{font-size:12px;color:var(--text-secondary)}
+    .led-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .led-btn{padding:14px 8px;border-radius:12px;border:2px solid var(--border);background:var(--bg);font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+    .led-btn.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}.led-btn .led-icon{font-size:24px;display:block;margin-bottom:4px}
+    .info-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.info-row:last-child{border-bottom:none}.info-label{color:var(--text-secondary)}.info-value{font-weight:600}
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .stat-item{background:var(--bg);border-radius:12px;padding:14px;text-align:center}.stat-value{font-size:28px;font-weight:800;color:var(--primary)}.stat-label{font-size:10px;color:var(--text-secondary);text-transform:uppercase}
+    .check-item{display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg);border-radius:12px;margin-bottom:8px;cursor:pointer}
+    .check-box{width:28px;height:28px;border:2px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+    .check-item.checked .check-box{background:var(--success);border-color:var(--success);color:#fff}.check-label{font-weight:600;font-size:14px;flex:1}
+    .map-container{width:100%;height:200px;border-radius:var(--radius);overflow:hidden;margin-bottom:12px;background:#e5e7eb}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--border);padding:8px 0;padding-bottom:max(8px,env(safe-area-inset-bottom));z-index:100}
+    .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:none;border:none;color:var(--text-secondary);font-size:11px;font-weight:600}.nav-item.active{color:var(--primary)}.nav-item .nav-icon{font-size:22px}
+    .sos-btn{position:fixed;bottom:90px;right:16px;width:60px;height:60px;background:var(--danger);color:#fff;border:none;border-radius:50%;font-size:15px;font-weight:800;box-shadow:0 4px 15px rgba(220,38,38,0.4);z-index:99}
+    .voice-btn{position:fixed;bottom:90px;left:16px;width:60px;height:60px;background:var(--primary);color:#fff;border:none;border-radius:50%;font-size:22px;box-shadow:0 4px 15px rgba(249,115,22,0.4);z-index:99}
+    .voice-btn.listening{background:var(--danger);animation:pulse 1s infinite}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+    .voice-feedback{position:fixed;bottom:160px;left:16px;right:16px;background:var(--card);border-radius:12px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.15);z-index:99;display:none}.voice-feedback.active{display:block}
+    .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}.modal.active{display:flex}
+    .modal-card{background:var(--card);border-radius:var(--radius);width:100%;max-width:400px;overflow:hidden}
+    .modal-header{background:linear-gradient(135deg,var(--primary),#ea580c);color:#fff;padding:24px;text-align:center}.modal-header-icon{font-size:48px;margin-bottom:12px}.modal-header-title{font-size:20px;font-weight:700}
+    .modal-body{padding:20px}.modal-actions{display:flex;gap:10px;padding:16px;border-top:1px solid var(--border)}.modal-actions .btn{flex:1}
+    .gps-status{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--success-light);border-radius:8px;font-size:12px;color:var(--success);margin-bottom:12px}
+    .gps-dot{width:8px;height:8px;background:currentColor;border-radius:50%;animation:blink 1.5s infinite}@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+    .connection-banner{position:fixed;top:0;left:0;right:0;background:var(--danger);color:#fff;padding:10px;text-align:center;font-size:13px;font-weight:600;z-index:1001;display:none}.connection-banner.show{display:block}
+    .login-container{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:24px;background:linear-gradient(180deg,var(--primary-light) 0%,var(--bg) 100%)}
+    .login-logo{text-align:center;margin-bottom:32px}.login-logo-icon{font-size:64px}.login-logo-title{font-size:26px;font-weight:800;color:var(--primary)}.login-logo-subtitle{font-size:14px;color:var(--text-secondary)}
+    .login-card{background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:0 4px 20px rgba(0,0,0,0.1)}.login-error{background:var(--danger-light);color:var(--danger);padding:12px;border-radius:8px;margin-bottom:14px;font-size:13px;display:none;text-align:center}
+    .login-footer{text-align:center;margin-top:20px;font-size:12px;color:var(--text-secondary)}.hidden{display:none!important}.mt-2{margin-top:8px}.mt-3{margin-top:12px}
+  </style>
+</head>
+<body>
+<div id="connectionBanner" class="connection-banner">⚠️ Connection Lost</div>
+
+<div id="loginScreen" class="screen active">
+  <div class="login-container">
+    <div class="login-logo"><div class="login-logo-icon">🏍️</div><div class="login-logo-title">AIMCRS Rider</div><div class="login-logo-subtitle">V14 • Green Corridor Scout</div></div>
+    <div class="login-card">
+      <div id="loginError" class="login-error"></div>
+      <div class="form-group"><label class="form-label">Username</label><input type="text" id="loginUsername" class="form-input" value="rider1"></div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" id="loginPassword" class="form-input" value="pass123"></div>
+      <button class="btn btn-primary" onclick="login()">Sign In</button>
+    </div>
+    <div class="login-footer">Demo: rider1, rider2, rider3, rider4 / pass123</div>
+  </div>
+</div>
+
+<div id="checklistScreen" class="screen">
+  <div class="header"><div><div class="header-title">📋 Pre-Shift Check</div></div><button class="logout-btn" onclick="logout()">Cancel</button></div>
+  <div class="content">
+    <div class="gps-status" id="gpsStatus"><div class="gps-dot"></div><span>Acquiring GPS...</span></div>
+    <div class="card"><div class="card-title">🏍️ Select Bike</div><select id="bikeSelect" class="form-select"></select></div>
+    <div class="card"><div class="card-title">🔧 Equipment Check</div><div id="checklistItems"></div></div>
+    <button id="goOnlineBtn" class="btn btn-success" onclick="goOnline()" disabled>✓ Go Online</button>
+  </div>
+</div>
+
+<div id="mainScreen" class="screen">
+  <div class="header"><div><div class="header-title">🏍️ <span id="headerName">Rider</span></div><div class="header-subtitle" id="headerStatus">Online</div></div><button class="logout-btn" onclick="goOffline()">End Shift</button></div>
+  <div class="content" id="mainContent"></div>
+  <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+  <button class="sos-btn" onclick="triggerSOS()">SOS</button>
+  <div class="voice-feedback" id="voiceFeedback"><div id="voiceText" style="font-weight:600;">Listening...</div><div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Say: accept, in position, clear, released, navigate</div></div>
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-item" data-tab="led" onclick="switchTab('led')"><span class="nav-icon">💡</span>LED</button>
+    <button class="nav-item" data-tab="stats" onclick="switchTab('stats')"><span class="nav-icon">📊</span>Stats</button>
+  </nav>
+</div>
+
+<div id="assignmentModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header"><div class="modal-header-icon">🚨</div><div class="modal-header-title">CORRIDOR ASSIGNMENT</div></div>
+    <div class="modal-body" id="assignmentModalBody"></div>
+    <div class="modal-actions"><button class="btn btn-success" onclick="acceptAssignment()">Accept & Navigate</button></div>
+  </div>
+</div>
+
+<div id="ambulanceModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);"><div class="modal-header-icon">🚑</div><div class="modal-header-title" id="ambModalTitle">Ambulance Info</div></div>
+    <div class="modal-body" id="ambModalBody"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('ambulanceModal')">Close</button><button class="btn btn-primary" onclick="navigateToAmbulance()">Navigate</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+<script>
+const API_URL = window.location.origin;
+let MAPS_KEY = '';
+
+const APP = {
+  user: null, socket: null, bike: null, assignment: null, ambulanceLocation: null,
+  location: { lat: 13.0827, lng: 80.2707 }, currentTab: 'home', map: null, directionsService: null,
+  checklist: {}, ledMode: 'OFF', etaMinutes: 0, etaText: '', routeDistance: '',
+  stats: { corridors: 0, junctions: 0, score: 100 },
+  voiceRecognition: null, isListening: false
+};
+
+const $ = id => document.getElementById(id);
+const showScreen = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+
+const CHECKLIST = [
+  { id: 'fuel', name: 'Fuel Level >50%' },
+  { id: 'lights', name: 'Lights Working' },
+  { id: 'helmet', name: 'Helmet On' },
+  { id: 'led', name: 'LED Display Ready' },
+  { id: 'phone', name: 'Phone Mounted & Charged' }
+];
+
+const LED_MODES = [
+  { id: 'IDLE', icon: '⚪', name: 'Idle' },
+  { id: 'ALERT', icon: '🟡', name: 'Alert' },
+  { id: 'ACTIVE', icon: '🔴', name: 'Active' },
+  { id: 'CLEAR', icon: '🟢', name: 'Clear' },
+  { id: 'SOS', icon: '🆘', name: 'SOS' },
+  { id: 'OFF', icon: '⬛', name: 'Off' }
+];
+
+async function init() {
+  try {
+    const config = await fetch(`${API_URL}/api/config`).then(r => r.json());
+    MAPS_KEY = config.googleMapsKey || '';
+    if (MAPS_KEY) {
+      const s = document.createElement('script');
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_KEY}&libraries=geometry`;
+      s.onload = () => { APP.directionsService = new google.maps.DirectionsService(); };
+      document.head.appendChild(s);
+    }
+  } catch (e) {}
+  
+  if (navigator.geolocation) {
+    navigator.geolocation.watchPosition(
+      pos => { APP.location = { lat: pos.coords.latitude, lng: pos.coords.longitude }; updateGPSDisplay(); sendGPS(); },
+      () => {},
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 3000 }
+    );
+  }
+  initVoiceRecognition();
+}
+
+function updateGPSDisplay() {
+  const el = $('gpsStatus');
+  if (el) el.innerHTML = `<div class="gps-dot"></div><span>GPS: ${APP.location.lat.toFixed(5)}, ${APP.location.lng.toFixed(5)}</span>`;
+}
+
+function sendGPS() {
+  if (!APP.user) return;
+  fetch(`${API_URL}/api/gps/update`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ riderId: APP.user.odyserId, latitude: APP.location.lat, longitude: APP.location.lng })
+  }).catch(() => {});
+}
+
+async function api(endpoint, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  return await fetch(`${API_URL}${endpoint}`, opts).then(r => r.json());
+}
+
+// Voice
+function initVoiceRecognition() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  APP.voiceRecognition = new SR();
+  APP.voiceRecognition.continuous = false;
+  APP.voiceRecognition.interimResults = true;
+  APP.voiceRecognition.lang = 'en-US';
+  APP.voiceRecognition.onresult = (e) => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join('').toLowerCase();
+    $('voiceText').textContent = t;
+    if (e.results[0].isFinal) processVoiceCommand(t);
+  };
+  APP.voiceRecognition.onend = () => {
+    APP.isListening = false;
+    $('voiceBtn').classList.remove('listening');
+    $('voiceFeedback').classList.remove('active');
+  };
+}
+
+function toggleVoice() {
+  if (!APP.voiceRecognition) { alert('Voice not supported'); return; }
+  if (APP.isListening) { APP.voiceRecognition.stop(); }
+  else {
+    APP.isListening = true;
+    $('voiceBtn').classList.add('listening');
+    $('voiceFeedback').classList.add('active');
+    $('voiceText').textContent = 'Listening...';
+    APP.voiceRecognition.start();
+  }
+}
+
+function processVoiceCommand(t) {
+  const speak = m => { if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(m)); };
+  if (t.includes('accept') && $('assignmentModal').classList.contains('active')) { acceptAssignment(); speak('Accepted'); }
+  else if (t.includes('position') || t.includes('arrived')) { if (APP.assignment?.status === 'ACKNOWLEDGED') { updateRiderStatus('IN_POSITION'); speak('In position'); } }
+  else if (t.includes('clear') || t.includes('green')) { setLED('CLEAR'); speak('Clear'); }
+  else if (t.includes('alert')) { setLED('ALERT'); speak('Alert'); }
+  else if (t.includes('active') || t.includes('red')) { setLED('ACTIVE'); speak('Active'); }
+  else if (t.includes('released') || t.includes('done')) { if (APP.assignment) { updateRiderStatus('RELEASED'); speak('Released'); } }
+  else if (t.includes('sos') || t.includes('help')) { triggerSOS(); speak('SOS sent'); }
+  else if (t.includes('navigate')) { openNavigation(); }
+}
+
+// Auth
+async function login() {
+  try {
+    const data = await api('/api/auth/login', 'POST', { username: $('loginUsername').value, password: $('loginPassword').value });
+    if (!data.success || data.user.role !== 'RIDER') {
+      $('loginError').textContent = data.error || 'Rider access only';
+      $('loginError').style.display = 'block';
+      return;
+    }
+    APP.user = data.user;
+    APP.stats = data.user.stats || { corridors: 0, junctions: 0, score: 100 };
+    initWebSocket();
+    showChecklistScreen();
+  } catch (e) {
+    $('loginError').textContent = 'Connection failed';
+    $('loginError').style.display = 'block';
+  }
+}
+
+function logout() {
+  if (APP.socket) APP.socket.disconnect();
+  APP.user = null;
+  APP.assignment = null;
+  showScreen('loginScreen');
+}
+
+function goOffline() {
+  if (!confirm('End shift?')) return;
+  api('/api/auth/logout', 'POST', { odyserId: APP.user?.odyserId });
+  logout();
+}
+
+function initWebSocket() {
+  APP.socket = io(API_URL, { transports: ['websocket', 'polling'] });
+  APP.socket.on('connect', () => {
+    $('connectionBanner').classList.remove('show');
+    APP.socket.emit('authenticate', { odyserId: APP.user.odyserId });
+  });
+  APP.socket.on('disconnect', () => $('connectionBanner').classList.add('show'));
+  
+  // CRITICAL: Listen for rider assignments
+  APP.socket.on('rider_assignment', data => {
+    console.log('Rider assignment received:', data);
+    showAssignmentModal(data);
+  });
+  
+  APP.socket.on('location_update', data => {
+    if (data.type === 'ambulance' && APP.assignment?.ambulanceId === data.ambulanceId) {
+      APP.ambulanceLocation = data.location;
+      if (APP.currentTab === 'home') renderHome();
+    }
+  });
+  
+  APP.socket.on('emergency_completed', data => {
+    if (APP.assignment?.emergencyId === data.emergencyId) {
+      if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance('Emergency completed.'));
+      APP.stats.corridors++;
+      APP.assignment = null;
+      renderStandby();
+    }
+  });
+  
+  APP.socket.on('rider_released', data => {
+    if (APP.assignment?.emergencyId === data.emergencyId) {
+      APP.assignment = null;
+      renderStandby();
+    }
+  });
+}
+
+// Checklist
+async function showChecklistScreen() {
+  showScreen('checklistScreen');
+  try {
+    const data = await api('/api/bikes/available');
+    $('bikeSelect').innerHTML = '<option value="">-- Select Bike --</option>' +
+      (data.bikes || []).map(b => `<option value="${b.bikeId}">${b.bikeId} - ${b.vehicleNumber}</option>`).join('');
+  } catch (e) {}
+  renderChecklist();
+}
+
+function renderChecklist() {
+  $('checklistItems').innerHTML = CHECKLIST.map(item => `
+    <div class="check-item ${APP.checklist[item.id] ? 'checked' : ''}" onclick="toggleCheck('${item.id}')">
+      <div class="check-box">${APP.checklist[item.id] ? '✓' : ''}</div>
+      <div class="check-label">${item.name}</div>
+    </div>
+  `).join('');
+  checkReady();
+}
+
+function toggleCheck(id) { APP.checklist[id] = !APP.checklist[id]; renderChecklist(); }
+function checkReady() { $('goOnlineBtn').disabled = !(CHECKLIST.every(i => APP.checklist[i.id]) && $('bikeSelect').value); }
+
+async function goOnline() {
+  const bikeId = $('bikeSelect').value;
+  await api('/api/shifts/start', 'POST', { riderId: APP.user.odyserId, bikeId });
+  await api(`/api/bikes/${bikeId}/status`, 'PUT', { status: 'AVAILABLE', riderId: APP.user.odyserId });
+  APP.bike = { bikeId };
+  $('headerName').textContent = APP.user.name;
+  $('headerStatus').textContent = `${bikeId} • Online`;
+  showScreen('mainScreen');
+  renderStandby();
+}
+
+// Main
+function switchTab(tab) {
+  APP.currentTab = tab;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+  if (!APP.assignment) return renderStandby();
+  switch (tab) {
+    case 'home': renderHome(); break;
+    case 'led': renderLED(); break;
+    case 'stats': renderStats(); break;
+  }
+}
+
+function renderStandby() {
+  $('bottomNav').style.display = 'none';
+  $('mainContent').innerHTML = `
+    <div class="gps-status"><div class="gps-dot"></div><span>GPS: ${APP.location.lat.toFixed(5)}, ${APP.location.lng.toFixed(5)}</span></div>
+    <div class="card" style="text-align:center;padding:50px 20px;">
+      <div style="font-size:72px;margin-bottom:16px;">🏍️</div>
+      <div style="font-size:22px;font-weight:700;">Ready for Assignment</div>
+      <div style="color:var(--text-secondary);margin-top:8px;margin-bottom:16px;">Waiting for corridor dispatch</div>
+      <span class="badge badge-success" style="font-size:13px;padding:6px 14px;">● Online</span>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Today's Performance</div>
+      <div class="stats-grid">
+        <div class="stat-item"><div class="stat-value">${APP.stats.corridors}</div><div class="stat-label">Corridors</div></div>
+        <div class="stat-item"><div class="stat-value">${APP.stats.junctions}</div><div class="stat-label">Junctions</div></div>
+        <div class="stat-item"><div class="stat-value">${APP.stats.score}</div><div class="stat-label">Score</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHome() {
+  $('bottomNav').style.display = 'flex';
+  const a = APP.assignment;
+  if (!a) return renderStandby();
+  
+  const distance = APP.ambulanceLocation ? haversine(APP.location, APP.ambulanceLocation).toFixed(2) : '-';
+  
+  $('mainContent').innerHTML = `
+    <div class="eta-box">
+      <div class="eta-label">ETA to Junction</div>
+      <div class="eta-time">${APP.etaMinutes || '--'}</div>
+      <div class="eta-sub">${APP.etaText || a.junction || 'Calculating...'}</div>
+    </div>
+    <div class="distance-box" onclick="showAmbulanceInfo()">
+      <div class="distance-label">📍 TAP FOR AMBULANCE INFO</div>
+      <div class="distance-value">${distance} km</div>
+      <div class="distance-label">Distance to Ambulance</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🚨 Emergency: ${a.emergencyId}</div>
+      <div class="info-row"><span class="info-label">Type</span><span class="badge badge-danger">${a.category || 'EMERGENCY'}</span></div>
+      <div class="info-row"><span class="info-label">Your Role</span><span class="badge badge-primary">${a.role || 'SCOUT'}</span></div>
+      <div class="info-row"><span class="info-label">Ambulance</span><span class="info-value">${a.ambulanceId || '-'}</span></div>
+      <div class="info-row"><span class="info-label">Status</span><span class="badge badge-warning">${a.status}</span></div>
+    </div>
+    ${a.status === 'ASSIGNED' ? `<button class="btn btn-primary" onclick="updateRiderStatus('ACKNOWLEDGED')">✓ Acknowledged</button>` : ''}
+    ${a.status === 'ACKNOWLEDGED' ? `<button class="btn btn-success" onclick="updateRiderStatus('IN_POSITION')">📍 In Position</button>` : ''}
+    ${a.status === 'IN_POSITION' ? `<button class="btn btn-outline mt-2" onclick="updateRiderStatus('RELEASED')">← Released</button>` : ''}
+    <button class="btn btn-outline mt-2" onclick="openNavigation()">🗺️ Navigate to Junction</button>
+  `;
+}
+
+function renderLED() {
+  $('bottomNav').style.display = 'flex';
+  $('mainContent').innerHTML = `
+    <div class="card">
+      <div class="card-title">💡 LED Display Control</div>
+      <div class="led-grid">
+        ${LED_MODES.map(m => `
+          <button class="led-btn ${APP.ledMode === m.id ? 'active' : ''}" onclick="setLED('${m.id}')">
+            <span class="led-icon">${m.icon}</span>${m.name}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📖 LED Mode Guide</div>
+      <div class="info-row"><span class="info-label">⚪ Idle</span><span class="info-value">Standby mode</span></div>
+      <div class="info-row"><span class="info-label">🟡 Alert</span><span class="info-value">En route to junction</span></div>
+      <div class="info-row"><span class="info-label">🔴 Active</span><span class="info-value">In position, blocking</span></div>
+      <div class="info-row"><span class="info-label">🟢 Clear</span><span class="info-value">Lane is clear</span></div>
+      <div class="info-row"><span class="info-label">🆘 SOS</span><span class="info-value">Emergency help needed</span></div>
+    </div>
+  `;
+}
+
+function renderStats() {
+  $('bottomNav').style.display = 'flex';
+  $('mainContent').innerHTML = `
+    <div class="card">
+      <div class="card-title">📊 Performance Statistics</div>
+      <div class="stats-grid">
+        <div class="stat-item"><div class="stat-value">${APP.stats.corridors}</div><div class="stat-label">Corridors</div></div>
+        <div class="stat-item"><div class="stat-value">${APP.stats.junctions}</div><div class="stat-label">Junctions</div></div>
+        <div class="stat-item"><div class="stat-value">${APP.stats.score}</div><div class="stat-label">Score</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">👤 Profile</div>
+      <div class="info-row"><span class="info-label">Name</span><span class="info-value">${APP.user.name}</span></div>
+      <div class="info-row"><span class="info-label">ID</span><span class="info-value">${APP.user.odyserId}</span></div>
+      <div class="info-row"><span class="info-label">Bike</span><span class="info-value">${APP.bike?.bikeId || '-'}</span></div>
+      <div class="info-row"><span class="info-label">Type</span><span class="info-value">${APP.user.riderType || 'Mobile'}</span></div>
+    </div>
+  `;
+}
+
+// Assignment
+function showAssignmentModal(data) {
+  const e = data.emergency || data;
+  APP.assignment = {
+    emergencyId: e.emergencyId,
+    category: e.category,
+    ambulanceId: e.assignment?.ambulanceId,
+    role: data.role || 'SCOUT',
+    junction: data.junction || 'Junction',
+    junctionLocation: data.junctionLocation || e.pickup?.location,
+    status: 'ASSIGNED'
+  };
+  APP.ambulanceLocation = data.ambulanceLocation;
+  
+  $('assignmentModalBody').innerHTML = `
+    <div class="info-row"><span class="info-label">Emergency</span><span class="info-value">${e.emergencyId.slice(-8)}</span></div>
+    <div class="info-row"><span class="info-label">Type</span><span class="badge badge-danger">${e.category || 'EMERGENCY'}</span></div>
+    <div class="info-row"><span class="info-label">Your Role</span><span class="badge badge-primary" style="font-size:14px;">${data.role || 'SCOUT'}</span></div>
+    <div class="info-row"><span class="info-label">Junction</span><span class="info-value">${data.junction || 'Junction'}</span></div>
+    <div class="info-row"><span class="info-label">Ambulance</span><span class="info-value">${e.assignment?.ambulanceId || '-'}</span></div>
+  `;
+  
+  $('assignmentModal').classList.add('active');
+  
+  if ('speechSynthesis' in window) {
+    speechSynthesis.speak(new SpeechSynthesisUtterance(`Corridor assignment. ${e.category}. Role: ${data.role}. Say accept.`));
+  }
+  
+  calculateRoute();
+}
+
+function acceptAssignment() {
+  $('assignmentModal').classList.remove('active');
+  setLED('ALERT');
+  renderHome();
+}
+
+function calculateRoute() {
+  if (!MAPS_KEY || !window.google || !APP.assignment?.junctionLocation) return;
+  
+  APP.directionsService.route({
+    origin: APP.location,
+    destination: APP.assignment.junctionLocation,
+    travelMode: 'DRIVING',
+    drivingOptions: { departureTime: new Date(), trafficModel: 'bestguess' }
+  }, (result, status) => {
+    if (status === 'OK' && result.routes[0]?.legs[0]) {
+      const leg = result.routes[0].legs[0];
+      APP.etaMinutes = Math.ceil(leg.duration_in_traffic?.value / 60) || Math.ceil(leg.duration.value / 60);
+      APP.etaText = leg.duration_in_traffic?.text || leg.duration.text;
+      APP.routeDistance = leg.distance.text;
+      if (APP.currentTab === 'home') renderHome();
+    }
+  });
+}
+
+async function updateRiderStatus(status) {
+  if (!APP.assignment) return;
+  try {
+    await api(`/api/emergencies/${APP.assignment.emergencyId}/riders/${APP.user.odyserId}`, 'PUT', { status });
+    APP.assignment.status = status;
+    if (status === 'IN_POSITION') { setLED('ACTIVE'); APP.stats.junctions++; }
+    if (status === 'RELEASED') {
+      setLED('CLEAR');
+      setTimeout(() => { setLED('OFF'); APP.assignment = null; renderStandby(); }, 3000);
+    }
+    renderHome();
+  } catch (e) { alert('Error updating status'); }
+}
+
+function showAmbulanceInfo() {
+  if (!APP.assignment) return;
+  const dist = APP.ambulanceLocation ? haversine(APP.location, APP.ambulanceLocation).toFixed(2) : '-';
+  $('ambModalTitle').textContent = APP.assignment.ambulanceId || 'Ambulance';
+  $('ambModalBody').innerHTML = `
+    <div class="info-row"><span class="info-label">Ambulance</span><span class="info-value">${APP.assignment.ambulanceId || '-'}</span></div>
+    <div class="info-row"><span class="info-label">Emergency</span><span class="info-value">${APP.assignment.emergencyId.slice(-8)}</span></div>
+    <div class="info-row"><span class="info-label">Type</span><span class="badge badge-danger">${APP.assignment.category}</span></div>
+    <div class="info-row"><span class="info-label">Distance</span><span class="info-value">${dist} km</span></div>
+    <div class="info-row"><span class="info-label">Your Role</span><span class="badge badge-primary">${APP.assignment.role}</span></div>
+    <div class="info-row"><span class="info-label">Status</span><span class="badge badge-warning">${APP.assignment.status}</span></div>
+  `;
+  $('ambulanceModal').classList.add('active');
+}
+
+function closeModal(id) { $(id).classList.remove('active'); }
+
+function navigateToAmbulance() {
+  closeModal('ambulanceModal');
+  if (APP.ambulanceLocation) window.open(`https://www.google.com/maps/dir/?api=1&origin=${APP.location.lat},${APP.location.lng}&destination=${APP.ambulanceLocation.lat},${APP.ambulanceLocation.lng}&travelmode=driving`, '_blank');
+}
+
+function openNavigation() {
+  const target = APP.assignment?.junctionLocation || APP.ambulanceLocation;
+  if (target) window.open(`https://www.google.com/maps/dir/?api=1&origin=${APP.location.lat},${APP.location.lng}&destination=${target.lat},${target.lng}&travelmode=driving`, '_blank');
+}
+
+async function setLED(mode) {
+  APP.ledMode = mode;
+  if (APP.bike) { try { await api(`/api/bikes/${APP.bike.bikeId}/led`, 'PUT', { ledMode: mode }); } catch (e) {} }
+  if (APP.socket) APP.socket.emit('led_control', { bikeId: APP.bike?.bikeId, mode });
+  if (APP.currentTab === 'led') renderLED();
+}
+
+function haversine(p1, p2) {
+  const R = 6371;
+  const dLat = (p2.lat - p1.lat) * Math.PI / 180;
+  const dLng = (p2.lng - p1.lng) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(p1.lat*Math.PI/180)*Math.cos(p2.lat*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function triggerSOS() {
+  setLED('SOS');
+  if (APP.socket) APP.socket.emit('sos_trigger', { location: APP.location, bikeId: APP.bike?.bikeId, emergencyId: APP.assignment?.emergencyId, role: 'RIDER' });
+  alert('🆘 SOS Alert Sent!');
+}
+
+init();
+$('loginPassword').addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+$('bikeSelect').addEventListener('change', checkReady);
+</script>
+</body>
+</html>
